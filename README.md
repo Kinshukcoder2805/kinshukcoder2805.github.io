@@ -6,12 +6,13 @@ A web app for reading, searching, reciting and memorising the Quran. It works in
 
 ## What it does
 
-- **Read:** all 114 surahs, word by word, with Urdu and English translations, tafsir, tajwid colours, 12 reciters, optional transliteration, dark and warm paper themes, and buttons to jump to the start, end or any ayah
+- **Read:** all 114 surahs, word by word, with 8 Urdu (one in Roman Urdu) and 6 English translations, a 15-line Mushaf page view, page and hizb markers, auto-scroll, tafsir, tajwid colours, 12 reciters, optional transliteration, dark and warm paper themes, and buttons to jump to the start, end or any ayah
 - **Listen:** lock screen and headphone controls, repeat a range, sleep timer, carry on to the next surah
 - **Keep:** saved ayahs with private notes and tags, copy or share an ayah as text or a picture, a khatm plan, lists of juz, Rabbana duas and sajdah ayahs
 - **Search:** ask about a topic, by typing or by voice in English or Urdu, or find a word, every place it comes, and all words from the same Arabic root
 - **Recite:** checks your recitation on your own device. Treat its warnings as prompts, not verdicts
 - **Hifz:** a memorisation plan with daily revision, hands-free revision, a weak-word drill and warnings about similar ayahs
+- **Prayer times and Qibla:** twelve methods, Hanafi or Shafi'i Asr, rules for short summer nights, jama'ah times you type in, a month timetable, and a Qibla compass that warns when it is unsteady and can be set by the sun. No adhan or reminders
 
 ## Text and sources
 
@@ -21,9 +22,11 @@ Arabic roots come from the [Quranic Arabic Corpus](https://corpus.quran.com) 0.4
 
 The topic list, key ayahs and tajwid guide were written for this app and have not been reviewed by a scholar.
 
+Prayer times are worked out on the device from the sun's position. Follow your mosque if its times differ. Magnetic north is corrected with the World Magnetic Model 2025 (NOAA and the British Geological Survey, public domain).
+
 ## Privacy
 
-No accounts, adverts or trackers. Saved ayahs, notes, the Hifz and khatm plans, typed searches and recitation stay on your device. Voice search uses the browser's own speech recognition, which usually sends the recording to the browser's maker, such as Google.
+No accounts, adverts or trackers. Your location, saved ayahs, notes, the Hifz and khatm plans, typed searches and recitation stay on your device. Voice search uses the browser's own speech recognition, which usually sends the recording to the browser's maker, such as Google.
 
 ## Files
 
