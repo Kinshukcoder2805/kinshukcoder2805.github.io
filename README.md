@@ -6,10 +6,12 @@ A web app for reading, searching, reciting and memorising the Quran. It works in
 
 ## What it does
 
-- **Read:** all 114 surahs, word by word, with Urdu and English translations, tafsir, tajwid colours and 12 reciters
-- **Search:** ask about a topic, by typing or by voice in English or Urdu, or find a word
+- **Read:** all 114 surahs, word by word, with Urdu and English translations, tafsir, tajwid colours, 12 reciters, optional transliteration and a warm paper theme
+- **Listen:** lock screen and headphone controls, repeat a range, sleep timer, carry on to the next surah
+- **Keep:** saved ayahs with private notes and tags, copy or share an ayah as text or a picture, a khatm plan, lists of juz, Rabbana duas and sajdah ayahs
+- **Search:** ask about a topic, by typing or by voice in English or Urdu, or find a word and every place it comes
 - **Recite:** checks your recitation on your own device. Treat its warnings as prompts, not verdicts
-- **Hifz:** a memorisation plan with daily revision
+- **Hifz:** a memorisation plan with daily revision, hands-free revision, a weak-word drill and warnings about similar ayahs
 
 ## Text and sources
 
@@ -19,7 +21,7 @@ The topic list, key ayahs and tajwid guide were written for this app and have no
 
 ## Privacy
 
-No accounts, adverts or trackers. Bookmarks, the Hifz plan, typed searches and recitation stay on your device. Voice search uses the browser's own speech recognition, which usually sends the recording to the browser's maker, such as Google.
+No accounts, adverts or trackers. Saved ayahs, notes, the Hifz and khatm plans, typed searches and recitation stay on your device. Voice search uses the browser's own speech recognition, which usually sends the recording to the browser's maker, such as Google.
 
 ## Files
 
