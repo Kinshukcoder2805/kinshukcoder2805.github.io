@@ -6,19 +6,20 @@ A web app for reading, searching, reciting and memorising the Quran. It works in
 
 ## What it does
 
-- **Read:** all 114 surahs, word by word, with 8 Urdu (one in Roman Urdu) and 6 English translations, a 15-line Mushaf page view, page and hizb markers, auto-scroll, tafsir, tajwid colours, 12 reciters, optional transliteration, dark and warm paper themes, and buttons to jump to the start, end or any ayah
+- **Read:** all 114 surahs, word by word, with 8 Urdu (one in Roman Urdu) and 6 English translations, a word-by-word view with the meaning under each word, a 15-line Mushaf page view, page, hizb and ruku markers, auto-scroll, tafsir, tajwid colours for all rules or one at a time, 12 reciters, optional transliteration, dark and warm paper themes, and buttons to jump to the start, end or any ayah
 - **Listen:** lock screen and headphone controls, repeat a range, sleep timer, carry on to the next surah
 - **Keep:** saved ayahs with private notes and tags, copy or share an ayah as text or a picture, a khatm plan, lists of daily and Friday passages, juz, Rabbana duas and sajdah ayahs
 - **Search:** ask about a topic, by typing or by voice in English or Urdu, or find a word, every place it comes, and all words from the same Arabic root
 - **Recite:** checks your recitation on your own device. Treat its warnings as prompts, not verdicts
 - **Hifz:** a memorisation plan with daily revision, hands-free revision, a weak-word drill and warnings about similar ayahs
+- **Learn Arabic:** the 500 most common words of the Quran, 5 to 10 a day, with sound, meanings, real ayahs and spaced revision
 - **Prayer times and Qibla:** twelve methods, Hanafi or Shafi'i Asr, rules for short summer nights, a month timetable, and a Qibla compass that is calibrated before use, warns when it is unsteady and can be set by the sun. Today's times open from any section. No adhan or reminders
 
 ## Text and sources
 
 The Arabic is the King Fahd Complex text in the reading of Hafs from Asim, supplied by Quran.com. Each surah, and the copy used for search results, is checked against a stored fingerprint before it is shown. Full credits are in the app under Settings, Sources.
 
-Arabic roots come from the [Quranic Arabic Corpus](https://corpus.quran.com) 0.4, copyright 2011 Kais Dukes, GNU General Public License, downloaded unchanged when first used.
+Arabic roots come from the [Quranic Arabic Corpus](https://corpus.quran.com) 0.4, copyright 2011 Kais Dukes, GNU General Public License, downloaded unchanged when first used. The Learn Arabic word list is counted from the same file, on your device.
 
 The topic list, key ayahs and tajwid guide were written for this app and have not been reviewed by a scholar.
 
