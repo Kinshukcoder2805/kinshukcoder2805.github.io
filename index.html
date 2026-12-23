@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="en" translate="no">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-gyt606oa9l9puMN1WMQRxM168I4KX8g5dTLuZzFBuus=' 'sha256-X3lEbU7d5OIiQWBiuDwLygOsM9K1HztdQBLdHlizJIg=' 'wasm-unsafe-eval' blob: https://esm.sh/@tilawa/core@2.5.1/ https://esm.sh/onnxruntime-web@1.30.0/ https://esm.sh/node/ https://tilawa.dev/v3/runtime/ https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/; worker-src 'self' blob:; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https: data: blob:; img-src 'self' data:; media-src https: data: blob:; connect-src 'self' https: data: blob:; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<script type="importmap">{"integrity":{"https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js":"sha256-i1oxcfiHa6srGCCn1l64dijj0wu16oW53TmOdus03ss="}}</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="google" content="notranslate">
+<meta name="theme-color" content="#1d3686">
+<title>My Quran App</title>
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Readex+Pro:wght@400..600&family=Noto+Nastaliq+Urdu:wght@400;600&display=swap">
+<style>
+:root{
+ --bg:#f9fafe;--card:#fff;--ink:#131f3d;--mute:#56627e;--line:#dde3f0;--acc:#213c8f;--on:#fff;--soft:#e8edf9;--live:#0b7a7c;--onlive:#fff;--lit:#e3f4f3;--hit:#ffe6a3;
+ --unwan:#1d3686;--lapis:#1d3686;--star:#c9a24a;--shade:0 12px 36px rgba(19,31,80,.18);
+ --t-silent:#7d8797;--t-madd2:#2468c4;--t-madd246:#a85a08;--t-madd45:#c2185b;--t-madd6:#a30f1f;--t-qal:#08748f;--t-ikh:#8a35b0;--t-idg:#1b7f3b;--t-iql:#5a4fcf;--t-gh:#c4530f;
+ --ar:34px;--ur:calc(19px*var(--tx,1));--en:calc(16px*var(--tx,1));
+ --ui:"Readex Pro","Readex Embedded",system-ui,"Segoe UI",Roboto,sans-serif;
+ --far:Uthmanic,"Amiri Quran","Scheherazade New","Noto Naskh Arabic",serif;
+ --fur:"Noto Nastaliq Urdu","Urdu Embedded","Jameel Noori Nastaleeq",serif;
+ color-scheme:light}
+:root[data-theme=dark]{
+ --bg:#0d1430;--card:#161f42;--ink:#e9edfb;--mute:#a5b0d0;--line:#2a3560;--acc:#aabfff;--on:#0d1430;--soft:#243060;--live:#62d0cb;--onlive:#0a1a2c;--lit:#15324a;--hit:#6b5413;
+ --unwan:#223a92;--lapis:#14225c;--star:#e0bd6b;--shade:0 12px 36px rgba(0,0,0,.5);
+ --t-silent:#8f9abb;--t-madd2:#7db8ff;--t-madd246:#f0a857;--t-madd45:#ff8fba;--t-madd6:#ff8080;--t-qal:#5fd0ea;--t-ikh:#d8a3f3;--t-idg:#74d492;--t-iql:#b1aaff;--t-gh:#ff9d66;
+ color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--ui);-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}
+:focus-visible{outline:3px solid var(--live);outline-offset:2px}
+/* controls: filled = main action, outline = other actions, plain = quiet actions beside text */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--acc);font-weight:500;font-size:14px;white-space:nowrap}
+.btn:hover{background:var(--soft)}
+.btn[aria-pressed=true],.btn.main{background:var(--acc);color:var(--on);border-color:var(--acc)}
+.btn:disabled{opacity:.45;cursor:default}
+.ib{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:12px;background:none;color:var(--acc);flex:none}
+.ib:hover,.ib[aria-expanded=true]{background:var(--soft)}
+.pl{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 10px;border:0;border-radius:10px;background:none;color:var(--mute);font-size:14px}
+.pl .i{width:19px;height:19px}
+.pl:hover{background:var(--soft);color:var(--acc)}
+.pl[aria-pressed=true]{color:var(--acc);font-weight:500}
+.pl[data-a=mark][aria-pressed=true] .i{fill:currentColor}
+select,input[type=search]{min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 12px;max-width:100%;width:100%}
+input[type=range]{accent-color:var(--acc);width:100%;height:32px}
+/* top bar */
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:max(8px,env(safe-area-inset-top)) 12px 8px;border-bottom:1px solid var(--line)}
+.bar{max-width:820px;margin:auto;display:flex;gap:4px;align-items:center}
+#openSurah{flex:1;min-width:0;display:flex;align-items:center;gap:6px;min-height:44px;border:0;background:none;padding:0 6px;border-radius:12px;font-weight:600;font-size:18px;text-align:left}
+#openSurah:hover{background:var(--soft)}
+#openSurah span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#openSurah .i{color:var(--mute);width:20px;height:20px}
+main{max-width:820px;margin:auto;padding:0 16px 170px}
+/* surah opening: the lapis panel that opens a surah in an illuminated mushaf */
+.head{position:relative;margin:14px 0 0;border-radius:22px;background-color:var(--unwan);color:#fff;text-align:center;padding:26px 18px 20px;overflow:hidden;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' fill='none' stroke='%23fff' stroke-opacity='.13'%3E%3Cpath d='M20 20h32v32H20zM36 13.4 58.6 36 36 58.6 13.4 36zM36 0v13.4M36 58.6V72M0 36h13.4M58.6 36H72M0 0l20 20M72 0 52 20M0 72l20-20M72 72 52 52'/%3E%3C/svg%3E");background-position:center top}
+.head::after{content:"";position:absolute;inset:7px;border:1px solid var(--star);border-radius:16px;pointer-events:none}
+.head>*{position:relative;z-index:1}
+.head .nm{font:400 46px/1.55 var(--far)}
+.head h1{margin:0;font-size:22px;font-weight:600;line-height:1.3}
+.head p{margin:4px auto 0;color:#dfe6ff;font-size:15px}
+.head .split{margin-top:16px}.head .acts{justify-content:center;margin-top:12px}
+.head .btn{background:#fff;color:#1d3686;border-color:#fff}
+.seg{display:inline-flex;border:1px solid rgba(255,255,255,.55);border-radius:12px;overflow:hidden;background:#1d3686}
+.seg button{border:0;background:none;color:#fff;min-height:44px;padding:0 14px;font-size:14px}
+.seg button[aria-pressed=true]{background:#fff;color:#1d3686;font-weight:500}
+.seg button:focus-visible{outline-offset:-4px}
+.bism{font:400 31px/2 var(--far);text-align:center;margin:18px 0 4px}
+/* ayahs */
+.ay{scroll-margin-top:var(--hh,124px);padding:22px 14px 12px;margin:0 -14px;border-bottom:1px solid var(--line);transition:background-color .25s}
+.ay.on{background:var(--lit);border-radius:18px;border-color:transparent}
+.ar{direction:rtl;font:400 var(--ar)/2.15 var(--far);margin:0}
+.w{border-radius:8px;padding:2px 1px;cursor:pointer}
+.w:hover,.w.sel{background:var(--soft)}
+.w.sel{box-shadow:0 0 0 2px var(--acc)}
+.w.now{background:var(--live)!important;color:var(--onlive)}
+.w.now span{color:inherit!important}
+/* ayah number in an eight-pointed star */
+.end{position:relative;display:inline-grid;place-items:center;width:32px;height:32px;margin:0 8px;vertical-align:middle;font:500 12px/1 var(--ui);color:var(--ink);isolation:isolate}
+.end::before,.end::after{content:"";position:absolute;inset:4px;border:1.4px solid var(--star);z-index:-1;border-radius:2px}
+.end::after{transform:rotate(45deg)}
+.ur{direction:rtl;font:400 var(--ur)/2.3 var(--fur);margin:8px 0 0}
+.en{font-size:var(--en);line-height:1.65;margin:8px 0 0;max-width:66ch}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.ay .acts{gap:2px;margin-inline:-10px}
+.ref{font-weight:500;font-size:14px;color:var(--mute);padding:0 10px;margin-inline-end:auto;font-variant-numeric:tabular-nums}
+/* continuous reading */
+.flow .verses{direction:rtl;text-align:justify;text-align-last:center;padding:14px 0 26px}
+.flow .ay,.flow .ay .ar{display:inline;padding:0;margin:0;border:0;border-radius:6px}
+.flow .ay .ur,.flow .ay .en,.flow .ay .acts{display:none}
+.flow .ay.on{background:none}.flow .ay.on .w:not(.now){background:var(--lit)}
+.flow .ay{line-height:calc(var(--ar)*2.15)}
+.pager{display:flex;justify-content:space-between;gap:8px;padding:22px 0 8px}
+.foot{text-align:center}
+/* tajwid */
+.tj .silent{color:var(--t-silent)}.tj .madd2{color:var(--t-madd2)}.tj .madd246{color:var(--t-madd246)}.tj .madd45{color:var(--t-madd45)}.tj .madd6{color:var(--t-madd6)}
+.tj .qal{color:var(--t-qal)}.tj .ikh{color:var(--t-ikh)}.tj .idg{color:var(--t-idg)}.tj .iql{color:var(--t-iql)}.tj .gh{color:var(--t-gh)}
+/* word card */
+#pop{position:absolute;z-index:8;width:min(350px,calc(100vw - 24px));background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shade);padding:12px 16px 14px;overflow:auto;overscroll-behavior:contain}
+#pop .pa{font:400 42px/1.75 var(--far);direction:rtl;text-align:center}
+#pop .tr{text-align:center;color:var(--mute);font-size:14px}
+#pop .ur{margin:2px 0 0;font-size:22px;line-height:2.1;text-align:center}
+#pop .en{margin:2px 0 0;text-align:center;font-weight:500;font-size:17px}
+#pop .note{text-align:center;margin:8px 0 0}
+#pop .rules{margin-top:12px;display:grid;gap:4px}
+#pop details{background:var(--bg);border-radius:10px;font-size:14px}
+#pop summary{display:flex;align-items:center;gap:9px;min-height:44px;padding:0 12px;cursor:pointer;list-style:none;font-weight:500}
+#pop summary::-webkit-details-marker{display:none}
+#pop summary .i{margin-inline-start:auto;width:17px;height:17px;color:var(--mute)}
+#pop details[open] summary .i{transform:rotate(180deg)}
+#pop details p{margin:0;padding:0 12px 12px;line-height:1.55}
+#pop .acts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}
+#pop .acts .btn{padding:0 6px}
+#pop .full{margin-top:12px;border-top:1px solid var(--line);padding-top:4px}
+#pop .full .ur{text-align:right;font-size:17px;line-height:2.3}#pop .full .en{text-align:left;font-weight:400;font-size:15px}
+/* player */
+#player{position:fixed;z-index:6;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));max-width:560px;margin:auto;background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shade);overflow:hidden}
+#pBar{height:3px;background:var(--soft)}#pBar i{display:block;height:100%;width:0;background:var(--live);transition:width .3s}
+#player .bar{padding:8px 8px 8px 16px}
+#player .now{flex:1;min-width:0;line-height:1.35}
+#pNow{font-weight:500;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+#pWho{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+#pPlay{width:52px;height:52px;border-radius:50%;background:var(--acc);color:var(--on)}
+#pPlay .i,.solid{fill:currentColor}
+#pOpt{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 16px 4px}
+#pOpt label{font-size:13px;color:var(--mute);display:grid;gap:4px}#pOpt label:first-child,#pOpt .wide{grid-column:1/-1}
+/* section tabs */
+.tabs{max-width:820px;margin:6px auto 0;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--soft);border-radius:14px;padding:4px}
+.tabs button{border:0;background:none;min-height:44px;border-radius:10px;font-size:15px;color:var(--mute)}
+.tabs button[aria-pressed=true]{background:var(--card);color:var(--acc);font-weight:600}
+body:not([data-sec=read]) #player{display:none}
+.view{max-width:820px;margin:auto;padding:18px 16px 60px}
+.view h1{font-size:24px;line-height:1.25;margin:6px 0 4px;font-weight:600}
+.view>p.lead{margin:0 0 16px;color:var(--mute);max-width:60ch}
+.trio{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px}.trio input,.two input{min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 12px;width:100%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.big{width:100%;min-height:54px;font-size:16px}
+.stop{background:#b3213a!important;border-color:#b3213a!important;color:#fff!important}
+.speaking{background:var(--soft);border-radius:10px;box-shadow:0 0 0 8px var(--soft)}
+.lvl{height:8px;border-radius:4px;background:var(--soft);overflow:hidden}.lvl i{display:block;height:100%;width:0;background:var(--live)}
+.page{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 18px 18px;margin-bottom:14px;direction:rtl;text-align:center;font:400 var(--ar)/2.15 var(--far)}
+.page .w{display:inline}
+.w.at{background:var(--live);color:var(--onlive)}.w.at span{color:inherit!important}
+.w.done{border-bottom:2px solid var(--live);border-radius:0}
+.w.bad{background:#ffe1e4;border-bottom:3px solid #b3213a;border-radius:6px 6px 0 0}
+:root[data-theme=dark] .w.bad{background:#4b1b2c;border-color:#ff8ba0}
+.w.weak{text-decoration:underline dotted var(--t-madd45) 2px;text-underline-offset:.45em}
+/* hidden words: a tap shows one */
+.w.hid{color:transparent!important;background:var(--soft);border-radius:10px;-webkit-user-select:none;user-select:none}.w.hid *{color:transparent!important}
+.w.hint .rest{color:transparent!important;background:var(--soft);border-radius:8px}.w.hint .rest *{color:transparent!important}
+.fx{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px;display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:center}
+.fx .pa{font:400 32px/1.8 var(--far);grid-row:span 2}.fx b{font-weight:600}.fx p{margin:0;font-size:15px}.fx .acts{grid-column:1/-1;gap:4px;margin:4px -10px -6px}
+.job{display:flex;align-items:center;gap:14px;padding:14px 0;border-top:1px solid var(--line)}.job:first-of-type{border:0;padding-top:4px}.job .mid{flex:1;min-width:0;font-weight:500}.job small{display:block;color:var(--mute);font-weight:400;font-size:14px;line-height:1.45}
+.steps{display:flex;gap:6px;margin:0 0 12px}.steps i{flex:1;height:6px;border-radius:3px;background:var(--soft)}.steps i.on{background:var(--live)}
+.rate{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.rate .btn{flex-direction:column;gap:0;min-height:58px;padding:0 4px;white-space:normal}.rate small{font-weight:400;color:var(--mute);font-size:12px}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.nums b{display:block;font-size:24px;font-weight:600;line-height:1.3}.nums span{font-size:13px;color:var(--mute)}
+.grp summary{cursor:pointer;font-weight:600}.grp ol,.grp ul:not(.src){margin:0;padding-inline-start:20px;display:grid;gap:6px}
+.crumb{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+details.grp{display:block}details.grp>*+*{margin-top:12px}
+#rcOut{scroll-margin-top:var(--hh,124px)}
+header .ib{width:56px;height:48px;gap:1px;align-content:center}header .ib small{font-size:11px;line-height:1.2;color:var(--mute)}
+.tip1{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--soft);border-radius:16px;padding:10px 10px 10px 16px;margin:14px 0 4px;font-size:15px}
+.btn.tip{border:2px solid var(--live)}
+h1[tabindex]:focus{outline:none}
+/* play button with its language choice attached */
+.split{display:flex;width:100%;max-width:400px;margin:0 auto;border-radius:14px;overflow:hidden;background:#fff;color:#1d3686}
+.head .split .btn{border-radius:0;border:0;min-height:50px;padding:0 16px;flex:none}
+.split select{flex:1;min-width:0;min-height:50px;border:0;border-left:1px solid #cfd8f2;border-radius:0;background:#fff;color:#1d3686;color-scheme:light;font-size:14px;padding:0 10px}
+.split :focus-visible{outline-offset:-4px}
+/* panels: slide up on phones, in from the side on larger screens */
+dialog{border:0;padding:0;margin:auto 0 0;width:100vw;max-width:none;height:92dvh;max-height:none;background:var(--bg);color:var(--ink);border-radius:24px 24px 0 0;overscroll-behavior:contain}
+dialog::backdrop{background:rgba(9,15,45,.55)}
+.sh{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 8px 12px 18px;z-index:2}
+.sh .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sh h2{margin:0;font-size:19px;font-weight:600}
+.sh .acts,.sh input[type=search]{margin-top:10px}
+.sh>*:not(.row){margin-right:10px;width:calc(100% - 10px)}
+.sb{padding:16px 18px 40px}
+.item{display:flex;width:100%;gap:14px;align-items:center;text-align:left;background:none;border:0;border-radius:14px;padding:8px 10px;min-height:62px}
+.item:hover,.item[aria-current=true]{background:var(--soft)}
+.item .end{margin:0;flex:none;width:38px;height:38px}
+.item .mid{flex:1;min-width:0;font-weight:500;line-height:1.35}.item small{color:var(--mute);display:block;font-weight:400;font-size:13px}
+.item .an{font:400 23px/1.6 var(--far)}
+.res{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:0 0 10px}
+.res:hover{border-color:var(--acc)}
+.res b{font-weight:500;color:var(--acc)}
+.res .ar{font-size:26px;line-height:2;text-align:right}.res .ur{font-size:calc(16px*var(--tx,1));text-align:right}.res .en{font-size:calc(15px*var(--tx,1))}
+mark{background:var(--hit);color:inherit;border-radius:4px}
+.note{color:var(--mute);font-size:14px}
+/* ---------- opening page: an illuminated frontispiece with four doorways ---------- */
+#home{--gold:#f0cd7c;display:none;min-height:100dvh;color:#fff;background-color:var(--lapis);padding:max(22px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));overflow:hidden;
+ background-image:radial-gradient(ellipse 90% 46% at 50% 24%,rgba(92,128,232,.55),transparent 70%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' fill='none' stroke='%23fff' stroke-opacity='.075'%3E%3Cpath d='M20 20h32v32H20zM36 13.4 58.6 36 36 58.6 13.4 36zM36 0v13.4M36 58.6V72M0 36h13.4M58.6 36H72M0 0l20 20M72 0 52 20M0 72l20-20M72 72 52 52'/%3E%3C/svg%3E");background-position:center top}
+body[data-sec=home]{padding-left:0}body[data-sec=home] #home{display:grid;align-content:start;justify-items:center}
+body[data-sec=home] :is(header,#main,#side){display:none}
+#home button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.sham{position:relative;width:min(66vw,35dvh,310px);min-width:180px;aspect-ratio:1;display:grid;place-items:center}
+.sham svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.sham b{position:relative;font:400 clamp(20px,5.8vw,30px)/1.45 var(--far);color:#1d3686;text-align:center;direction:rtl}
+#home h1{margin:8px 0 0;font-size:clamp(26px,7vw,40px);font-weight:600;line-height:1.2;text-align:center}
+#home .sub{margin:4px 0 16px;color:#dfe6ff;font-size:16px;text-align:center;text-wrap:balance}
+.doors{width:100%;max-width:440px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.door{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;min-height:212px;padding:44px 14px 16px;border:0;background:none;color:#fff}
+.door>svg.arch{position:absolute;inset:0;width:100%;height:100%}
+.arch path{vector-effect:non-scaling-stroke;fill:#16296c;stroke:var(--gold);stroke-width:1.6}.arch path+path{fill:none;stroke-opacity:.42;stroke-width:1}
+.door:hover .arch path:first-child{fill:#234099}.door:active .arch path:first-child{fill:#2c4db3}
+.door>:not(.arch){position:relative}.door .i{width:30px;height:30px;color:var(--gold)}
+.door strong{font-size:19px;font-weight:600;margin-top:4px}.door span{font-size:13.5px;line-height:1.4;color:#dfe6ff;margin-top:2px;text-wrap:balance}
+.door em{margin-top:auto;padding-top:8px;font-style:normal;font-size:13px;line-height:1.35;font-weight:500;color:var(--gold);text-wrap:balance}
+@media(min-width:760px){.sham{width:min(38dvh,320px)}.doors{max-width:980px;grid-template-columns:repeat(4,1fr);gap:18px}.door{min-height:270px;padding:66px 22px 24px}.door .i{width:36px;height:36px}.door strong{font-size:22px}.door span{font-size:15px}.door em{font-size:14px}#home .sub{margin-bottom:26px}}
+@media(prefers-reduced-motion:no-preference){.sham .r1{animation:bloom 1.1s cubic-bezier(.2,.8,.2,1) both}.sham .r2{animation:bloom2 1.1s .12s cubic-bezier(.2,.8,.2,1) both}
+ .sham g{transform-origin:0 0}@keyframes bloom{from{transform:rotate(-22deg) scale(.82);opacity:0}}@keyframes bloom2{from{transform:rotate(22deg) scale(.7);opacity:0}}}
+/* search section */
+#vSearch .find{display:grid;gap:10px;margin:10px 0 18px}#vSearch #q{min-height:54px;font-size:17px;border-radius:14px}#vSearch h2{font-size:18px;font-weight:600;margin:22px 0 10px}#vSearch details{margin:16px 0}#vSearch summary{cursor:pointer;color:var(--acc);font-weight:500;min-height:44px;display:flex;align-items:center}
+.res.key{border-color:var(--star)}
+#modes{display:grid;grid-template-columns:1fr 1fr}.abt{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;margin:0;font-size:14px}.abt dt{color:var(--mute)}.abt dd{margin:0;overflow-wrap:anywhere}.abt a{color:var(--acc)}.ask{display:grid;grid-template-columns:1fr auto;gap:8px}#mic{width:54px;min-height:54px;padding:0;border-radius:14px}#mic[hidden]{display:none}#mic .i{width:26px;height:26px}#mic.on{background:#b3213a;border-color:#b3213a;color:#fff}#q::-webkit-search-cancel-button{display:none}.tools{display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap}.tools:not(:has(>:not([hidden]))){display:none}#vl{display:flex;gap:8px;align-items:center}#vl small{font-size:14px;color:var(--mute)}#vl[hidden]{display:none}#vl .btn[lang=ur]{font-family:var(--fur);line-height:1.6}#clr{margin-inline-start:auto}#vs{margin:0}#vs:empty{display:none}#vs[lang=ur]{font:400 18px/2 var(--fur);color:var(--ink)}@media(prefers-reduced-motion:no-preference){#mic.on{animation:hear 1.4s ease-in-out infinite}@keyframes hear{50%{box-shadow:0 0 0 9px rgba(179,33,58,.22)}}}
+.juz{margin:18px 0 0;padding:6px 14px;border-radius:10px;background:var(--soft);color:var(--acc);font-weight:500;text-align:center}.flow .juz{display:none}.jz{margin:0 0 14px}.jz summary{min-height:44px;display:flex;align-items:center;color:var(--acc);font-weight:500;cursor:pointer}.jz .acts{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr))}.jz .btn{padding:0}.grp .need{margin:10px 0 14px;padding:0;list-style:none}.need li{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.need li:last-child{border:0}.need b{font-weight:500;text-align:right;flex:none;max-width:52%}.why{display:block;color:var(--mute);font-size:13px}#qOut .grp{margin:0 0 14px}#mvPr{width:100%;margin-top:10px}#qOut [data-ex]{white-space:normal;color:var(--ink)}
+.rule{border-bottom:1px solid var(--line);padding:18px 0}
+.rule h3{margin:0;font-size:16px;font-weight:600;display:flex;gap:10px;align-items:center}
+.sw{width:14px;height:14px;border-radius:50%;background:currentColor;flex:none}
+.rule p{margin:6px 0}.rule .ur{font-size:16px;margin:4px 0 10px}
+.grp{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px;display:grid;gap:12px}
+.grp h3{margin:0;font-size:16px;font-weight:600}.grp p{margin:0}
+.grp label{font-size:14px;display:grid;gap:6px}
+.grp .chk{display:flex;justify-content:space-between;gap:14px;align-items:center;min-height:44px;font-size:15px}
+.chk input{appearance:none;width:48px;height:28px;border-radius:14px;background:var(--mute);position:relative;flex:none;margin:0;cursor:pointer;transition:background-color .15s}
+.chk input::after{content:"";position:absolute;width:22px;height:22px;top:3px;left:3px;border-radius:50%;background:var(--card);transition:transform .15s}
+.chk input:checked{background:var(--live)}.chk input:checked::after{transform:translateX(20px)}
+.chk{display:flex;justify-content:space-between;gap:14px;align-items:center;min-height:44px}
+.src{list-style:none;padding:0;margin:0}.src li{padding:9px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.src li:first-child{border:0}.src em{font-style:normal;font-size:13px;color:var(--live);font-weight:500;white-space:nowrap}
+.grp a{color:var(--acc)}
+.taf{margin-top:14px;overflow-wrap:anywhere;max-width:70ch}
+.taf.rtl{direction:rtl}.taf.u{font:400 17px/2.4 var(--fur)}.taf.a{font:400 21px/2 "Amiri Quran","Noto Naskh Arabic",serif}.taf.e{font-size:16px;line-height:1.7}
+.taf .arabic{font-family:"Amiri Quran",var(--far);font-size:1.15em}.taf .reference{color:var(--mute);font-size:.88em}
+.msg{padding:60px 10px;text-align:center}
+progress{width:100%;accent-color:var(--live)}
+#toast{position:fixed;left:50%;bottom:112px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;z-index:20;font-size:14px;width:max-content;max-width:calc(100vw - 32px)}
+#side{display:none}
+@media(min-width:640px){dialog{margin:0 0 0 auto;width:500px;height:100dvh;border-radius:24px 0 0 24px}.head{padding:32px 24px 26px}.head .nm{font-size:56px}}
+@media(min-width:1100px){
+ body{padding-left:330px}#player{left:342px}
+ #side{display:flex;flex-direction:column;position:fixed;inset:0 auto 0 0;width:330px;border-right:1px solid var(--line);background:var(--card)}
+ #side .top{padding:18px 16px 12px;font-weight:600;font-size:18px;display:grid;gap:12px}
+ #side input{font-size:15px;font-weight:400}#sideList{overflow:auto;padding:0 10px 20px;flex:1}
+ #openSurah{pointer-events:none}#openSurah .i{display:none}}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}
+ dialog[open]{animation:up .24s cubic-bezier(.2,.8,.3,1)}@keyframes up{from{transform:translateY(60px);opacity:0}}
+ @media(min-width:640px){dialog[open]{animation-name:sideways}@keyframes sideways{from{transform:translateX(60px);opacity:0}}}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body data-sec="home">
+<div id="home"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5.5v13M16 5.5v13" stroke-width="4"/></symbol>
+<symbol id="i-prev" viewBox="0 0 24 24"><path d="M18 6v12l-9-6zM6 6v12"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="M6 6v12l9-6zM18 6v12"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11.500 12 4l8 7.500M6.500 9.500V20h11V9.500M10 20v-5.500h4V20"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+<symbol id="i-taj" viewBox="0 0 24 24"><circle cx="8" cy="9" r="4.2"/><circle cx="16" cy="9" r="4.2"/><circle cx="12" cy="15.6" r="4.2"/></symbol>
+<symbol id="i-set" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.600 4 5v13c3-.4 6 0 8 1.500 2-1.500 5-1.900 8-1.500V5c-3-.4-6 0-8 1.500zM12 6.500v13"/></symbol>
+<symbol id="i-mark" viewBox="0 0 24 24"><path d="M7 4h10v16l-5-4-5 4z"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 4a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V7a3 3 0 0 1 3-3zM6 11.500a6 6 0 0 0 12 0M12 17.500V21"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></symbol>
+</defs></svg>
+<aside id="side" aria-label="Surahs"><div class="top">My Quran App<input type="search" id="sideF" placeholder="Name, number, or 2:255" aria-label="Find a surah"></div><div id="sideList"></div></aside>
+<header><div class="bar">
+ <button class="ib" id="goHome" aria-label="Home" title="Home"><svg class="i"><use href="#i-home"/></svg><small>Home</small></button>
+ <button id="openSurah" aria-label="Choose a surah"><span>Surahs</span><svg class="i"><use href="#i-down"/></svg></button>
+ <button class="ib" id="openTaj" aria-label="Tajwid guide" title="Tajwid guide"><svg class="i"><use href="#i-taj"/></svg><small>Tajwid</small></button>
+ <button class="ib" id="openSet" aria-label="Settings" title="Settings"><svg class="i"><use href="#i-set"/></svg><small>Settings</small></button>
+</div><nav class="tabs" aria-label="Sections"><button data-v="read" aria-pressed="true">Read</button><button data-v="search" aria-pressed="false">Search</button><button data-v="recite" aria-pressed="false">Recite</button><button data-v="hifz" aria-pressed="false">Hifz</button></nav></header>
+<main id="main"><p class="msg">Loading…</p></main>
+<section class="view" id="vSearch" hidden><h1>Search the Quran</h1><div class="find">
+ <div class="acts" id="modes" role="group" aria-label="Kind of search"><button class="btn" data-m="ask" aria-pressed="true">Ask about a topic</button><button class="btn" data-m="word" aria-pressed="false">Find words</button></div>
+ <div class="ask"><input type="search" id="q" dir="auto" placeholder="What does the Quran say about…" aria-label="Ask about a topic" enterkeyhint="search"><button class="btn main" id="mic" aria-label="Ask by voice"><svg class="i"><use href="#i-mic"/></svg></button></div>
+ <div class="tools"><span id="vl" role="group" aria-label="Voice language"><small>Speak in</small><button class="btn" data-l="en" aria-pressed="true">English</button><button class="btn" data-l="ur" aria-pressed="false" lang="ur">اردو</button></span><button class="btn" id="clr" hidden>Clear search</button></div>
+ <p class="note" id="vs" role="status"></p>
+ <div class="acts" id="scopes" hidden><button class="btn" data-s="all" aria-pressed="true">All</button><button class="btn" data-s="ar" aria-pressed="false">Arabic</button><button class="btn" data-s="ur" aria-pressed="false">Urdu</button><button class="btn" data-s="en" aria-pressed="false">English</button></div></div>
+ <div id="qOut" aria-live="polite"></div></section><section class="view" id="vRecite" hidden></section><section class="view" id="vHifz" hidden></section>
+
+<div id="pop" role="dialog" aria-label="Word meaning" hidden></div>
+
+<div id="player"><div id="pBar"><i></i></div>
+<div id="pOpt" hidden><label>Reciter<select id="pRec"></select></label><label class="wide">Play<select id="pTra"></select></label>
+ <label>Repeat<select id="pRep"><option value="1">Once each</option><option value="2">Each ayah twice</option><option value="3">Each ayah 3 times</option><option value="5">Each ayah 5 times</option><option value="0">Loop this ayah</option></select></label>
+ <label>Speed<select id="pRate"><option value="0.75">Slower, 0.75×</option><option value="1">Normal</option><option value="1.25">Faster, 1.25×</option></select></label></div>
+<div class="bar"><div class="now"><span id="pNow"></span><span id="pWho"></span></div>
+ <button class="ib" id="pPrev" aria-label="Previous ayah"><svg class="i"><use href="#i-prev"/></svg></button>
+ <button class="ib" id="pPlay" aria-label="Play"><svg class="i"><use href="#i-play"/></svg></button>
+ <button class="ib" id="pNext" aria-label="Next ayah"><svg class="i"><use href="#i-next"/></svg></button>
+ <button class="ib" id="pMore" aria-label="Reciter, repeat and speed" aria-expanded="false"><svg class="i"><use href="#i-more"/></svg></button>
+</div></div>
+
+<dialog id="dSurah" aria-label="Surahs"><div class="sh"><div class="row"><h2>Surahs</h2><button class="ib" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+ <input type="search" id="sFilter" placeholder="Name, number, or 2:255" aria-label="Find a surah"></div><div class="sb" id="sList"></div></dialog>
+
+
+
+<dialog id="dTaj" aria-label="Tajwid guide"><div class="sh"><div class="row"><h2>Tajwid guide</h2><button class="ib" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div></div><div class="sb" id="tajOut"></div></dialog>
+
+<dialog id="dTaf" aria-label="Tafsir"><div class="sh"><div class="row"><h2 id="tafT">Tafsir</h2><button class="ib" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+ <div class="acts"><select id="tafSel" aria-label="Tafsir source" style="flex:1;min-width:0"></select><button class="btn" id="tafP">Prev</button><button class="btn" id="tafN">Next</button></div></div><div class="sb" id="tafOut"></div></dialog>
+
+<dialog id="dSet" aria-label="Settings"><div class="sh"><div class="row"><h2>Settings</h2><button class="ib" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div></div><div class="sb" id="setOut"></div></dialog>
+<dialog id="dSrc" aria-label="Sources"><div class="sh"><div class="row"><h2>Sources</h2><button class="ib" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div></div><div class="sb" id="srcOut"></div></dialog>
+<div id="toast" role="status" hidden></div>
+
+<!--PACKS--><!--/PACKS-->
+<script id="app">
+"use strict";
+/* data built into an offline copy, taken out of the page before it is read */
+const PK={};document.querySelectorAll("script[id^=pack-]").forEach(e=>{PK[e.id.slice(5)]=e.textContent;e.remove()});
+const MADE=PK.made||"",SRC="<!DOCTYPE html>\n"+document.documentElement.outerHTML;
+/* --- Quran text engine: letters, tajwid cross-check, checksum --- */
+const isMk=c=>/[\u064b-\u065f\u0670\u06d6-\u06dc\u06df-\u06e8\u06ea-\u06ed]/.test(c);
+/* split into letters with their marks; items: {b:base,m:marks,x:[[char,class]...]} ; x keeps every original character */
+function clus(chars){const out=[];for(const [ch,k] of chars){const L=out[out.length-1];
+ if(isMk(ch)){if(L){L.m+=ch;L.x.push([ch,k])}else out.push({b:"",m:ch,x:[[ch,k]]})}
+ else out.push({b:ch,m:"",x:[[ch,k]]})}
+ const r=[];for(const c of out){const L=r[r.length-1];
+  if(/[\s\u200c\u200b\u06de\u06e9\u06dd]/.test(c.b)||(c.b==="\u0640"&&!/[\u0654\u06e7\u06e6]/.test(c.m))){if(L){L.m+=c.m;L.x.push(...c.x)}else r.push({b:"",m:c.m,x:c.x})}else if(L&&L.b===""){L.b=c.b;L.m+=c.m;L.x.push(...c.x)}else r.push(c)}
+ return r}
+const chs=s=>[...s].map(c=>[c,""]);
+function parseT(t){const o=[],st=[];for(const p of t.replace(/&gt;/g,"").split(/(<[^>]*>)/)){if(!p)continue;if(p[0]==="<"){if(p[1]==="/")st.pop();else{const m=p.match(/class=["']?([\w-]+)/),c=m?m[1]:"";st.push(c==="custom-alef-maksora"?(st[st.length-1]||""):c)}}else for(const ch of p)o.push([ch,st[st.length-1]||""])}return o}
+const nb=b=>b==="ي"||b==="\u066e"||b==="ى"?"ى":b;
+const SH="\u0651",SK="\u06e1",MD="\u0653",IQ="\u06e2",VOW=/[\u064b-\u0650\u0656\u0657\u065e]/,HZ=c=>/[ءأإؤئآ]/.test(c.b)||/[\u0654\u0655]/.test(c.m);
+const noonRule=b=>"ينمو".includes(b==="ى"?"ي":b)?"idgham_ghunnah":"لر".includes(b)?"idgham_wo_ghunnah":"تثجدذزسشصضطظفقك".includes(b)?"ikhafa":b==="ب"?"iqlab":"";
+const JAN=["دت","تد","تط","طت","ذظ","ثذ","بم"],QAR=["قك","لر"];
+/* the opening letters of 29 surahs */
+const OPEN=new Set(["الم","المص","الر","المر","كهىعص","طه","طسم","طس","ىس","ص","حم","عسق","ق","ن"]);
+/* rules worked out from the mushaf spelling alone. W = clusters of every word in the ayah */
+function derive(W){const R=W.map(w=>w.map(()=>new Set())),flat=[];W.forEach((w,i)=>w.forEach((c,j)=>flat.push([c,i,j,j===w.length-1])));
+ flat.forEach(([c,i,j,last],f)=>{const nx=flat[f+1],n=nx&&nx[0],s=R[i][j],bare=!VOW.test(c.m)&&!c.m.includes(SK)&&!c.m.includes(SH)&&!c.m.includes("\u0652")&&!c.m.includes("\u0670"),add=(k,both)=>{if(!k)return;s.add(k);if(both&&nx)R[nx[1]][nx[2]].add(k)},b=nb(c.b),pv=f&&flat[f-1][0],w=W[i];
+  if(c.b==="ٱ")add("ham_wasl");
+  if(c.b==="ل"&&bare&&pv&&pv.b==="ٱ"&&n&&n.m.includes(SH)&&!/ٱلله(م)?$/.test(w.map(q=>q.b).join("")))add("laam_shamsiyah");
+  if(c.m.includes("\u0652")||(c.b==="و"&&c.m.includes("\u0670")&&!VOW.test(c.m)))add("slnt");
+  if("نم".includes(c.b)&&c.b&&c.m.includes(SH))add("ghunnah");
+  const nw=W[i+1]&&W[i+1][0],tail=k=>{if(!last&&j===w.length-2&&["ا","ى"].includes(nb(w[j+1].b)))R[i][j+1].add(k)};
+  if(c.m.includes(IQ)||/\u0650\u06ed/.test(c.m)){const t=c.b==="ن"&&!VOW.test(c.m)?n:nw;if(t&&t.b==="ب"){s.add("iqlab");if(t===n)add("iqlab",1);else{R[i+1][0].add("iqlab");tail("iqlab")}}}
+  else if(/[\u0656\u0657\u065e]/.test(c.m)&&nw){const k=noonRule(nb(nw.b));if(k){s.add(k);R[i+1][0].add(k);tail(k)}}
+  else if(c.b==="ن"&&bare&&n&&!c.m.includes(MD)){add(noonRule(nb(n.b)),1)}
+  if(c.b==="م"&&bare&&last&&n&&!c.m.includes(MD)){if(n.b==="م")add("idgham_shafawi",1);if(n.b==="ب")add("ikhafa_shafawi",1)}
+  if("قطبجد".includes(c.b)&&c.b&&(c.m.includes(SK)||(!nx&&!c.m.includes(MD))))add("qalaqah");
+  if(bare&&n&&n.m.includes(SH)){const p=c.b+n.b;if(JAN.includes(p))add("idgham_mutajanisayn",1);if(QAR.includes(p))add("idgham_mutaqaribayn",1)}
+  if(c.m.includes(MD)&&!/أ/.test(c.b)){const muq=OPEN.has(w.map(q=>nb(q.b)).join(""));let g=j+1;while(w[g]&&w[g].m.includes("\u0652"))g++;const nn=w[g];
+   if(muq)add("madda_necessary");else if(!nn){if(nw&&HZ(nw))add("madda_obligatory_monfasel")}
+   else if(HZ(nn)){const voc=c.m.includes("\u0670")&&"يه".includes(c.b)&&(j===0||(j===1&&"وفأ".includes(w[0].b)));add(voc?"madda_obligatory_monfasel":"madda_obligatory_mottasel")}
+   else if(nn.m.includes(SH)||nn.m.includes(SK))add("madda_necessary")}
+  if(!c.m.includes(MD)&&(/[\u0670\u06e5\u06e6\u06e7]/.test(c.m)))add("madda_normal");
+  if(i===W.length-1&&j===w.length-2){const l=w[w.length-1],lm=/[\u0670\u06e5\u06e6\u06e7]/.test(c.m)||(["ا","و","ى"].includes(b)&&!VOW.test(c.m)&&!c.m.includes(SH));if(lm&&!c.m.includes(MD)&&!(["ا","ى","و"].includes(nb(l.b))&&!/[\u064b-\u0650\u0656\u0657\u065e\u06e1]/.test(l.m)))add("madda_permissible")}
+ });return R}
+/* colour only what Quran.com's markup and our own derivation both say */
+function tajwid(qs,ts,stat){const Q=qs.map(q=>clus(chs(q))),R=derive(Q);
+ return Q.map((q,i)=>{const T=clus(parseT(ts[i])),ok=T.length===q.length&&T.every((t,j)=>nb(t.b)===nb(q[j].b));if(!ok){if(stat)stat("skel",i,-1);return null}
+  return q.map((c,j)=>{let k=(T[j].x.find((x,z)=>x[1]&&!(z&&/[\u064e-\u0650]/.test(x[0])&&T[j].x[0][1]!==x[1]))||["",""])[1];if(!k)return"";
+   if(k==="madda_obligatory_mottasel"&&!R[i][j].has(k)&&R[i][j].has("madda_obligatory_monfasel"))k="madda_obligatory_monfasel";
+   const has=x=>R[i][x]&&R[i][x].has(k),y=has(j)||(k.startsWith("madda")&&(has(j+1)||has(j-1)));if(stat)stat(y?"ok":"no",i,j,k);return y?k:""})})}
+function hash(str,seed=0){let a=0xdeadbeef^seed,b=0x41c6ce57^seed;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return (b>>>0).toString(16).padStart(8,"0")+(a>>>0).toString(16).padStart(8,"0")}
+
+const HASHQ="4cd8b15f699eaeff";
+const HASHES="bd8a621f8cd2ee69,37a002595c410fb5,2b50246a6ec82e03,632cd991f0b22704,cda6b1ad6283dae7,9476743650f1033e,4f631e363aad6a9a,d173a6db6d42a1ae,87e02e8cce0f73eb,9392eedd2a2fd696,9be13b906598cb2b,274a200aeb299a99,c3ca3f26d99ecf9c,ac826184d2f2a224,1250606697dfebf7,172120de2b04ad83,fcf7beb59752ac19,249b1c0b08c68d20,204f94c38abde3c9,c00a9e73de787762,04ab0d7041780dfa,ffe0232d1cfcdf9c,4e37baa9389e6c09,cf01c8988ee3a77e,e5731b583d9852c3,4fa51925240b7f60,bb867eba88730fe3,cbb73756536d4888,89a158ffacbf4f37,024b35ee4c23a246,e047262db28ab0bf,b2901bd5c06b8d87,bc3c606dcd74829b,13d917a060032161,a1eae71f39dc19e2,a4f213534593c548,6856e747b56415e8,52f1c6215eb6b795,9cb00b72f989f5a0,9d83333890d9f232,edd8bf55561e78b5,d187673b6a98c9b5,23eeded7eb0f3e1d,2c090d5de4e38960,9f9dcd38447ec4df,9e4863fa11438710,7610f377519a5809,552151797fe0dae1,a5d06e78fe23b91f,bce62601630df6b1,ce58b2e73bc06c7c,677844c50d2bd133,a24a8dca043d9c94,57c0790e5b155445,37f5bc6b26442052,114b9695f61e0f8f,95eb285635e52004,83498ab8b9336698,2b359e05376be21e,5fda989b31915fef,a14135a8d693f0ae,7798a62a54da539b,f40e44bef7a37b0d,5d5087f1c8982c16,1dae478ba7ee7a48,dda97151730ec9f4,14f45d4dde4fa5d3,f0c34b75b9b96165,b0f6638c4d7cd1f9,b24d1da1ee289f16,82a267b44b10a3da,5ed1ad86b5ec6e74,d86998f374ae834d,e2f2ff1ae75b0695,1dac1316db61e474,0c8182a27de573d3,b9ca10d7f14a9ca7,cedf7b995e9ef882,5585cc243a4d6f95,904c1fb77c920cd0,524908d9becb9ba1,f5c9b414e8a5bef1,5e32ce0350bfb8e0,666d9d55f37def81,34cd70d3a7ff58e7,1700b95292bd6784,7b2088f310d956f1,a780bfa9d80b8ac2,681efcb5962dba78,1872e22d8f81a8ad,52882ff663ad4f92,fab2e491a2f56dcb,94b26ada0d02a60c,d3dc51f37201ef81,7a67761deeaf9617,a148bfb7ab80a89e,5a16aba8a54cd9e9,854a4eb7e3a7c9d4,68b9bcd4915c8342,a80473d5824b9d0c,22f717408da1ef90,f2e0d205cae27cf9,78f4e37f9a13d5a5,f1515b2bf4c32a65,d9406d8f6318b82e,8b94a31e9a32d690,999d4d64315676f3,0aff506d54e56023,fd1968b3478e3f6e,4274f2886c6cde17,f59f7bb783a5623e,1b4503c5b401e787,cf2356f95b445b69,044d8a1a59191250".split(",");
+
+if("scrollRestoration" in history)history.scrollRestoration="manual";
+let openedAt=Date.now(),moved=false;
+const API="https://api.quran.com/api/v4", $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const plain=h=>{const d=new DOMParser().parseFromString(String(h??"").replace(/<sup[^>]*>.*?<\/sup>/g,""),"text/html");return d.body.textContent.trim()};
+
+const RECITERS=[[7,"Mishari al-Afasy"],[6,"Mahmoud al-Husary"],[12,"Al-Husary (teaching style)"],[2,"AbdulBaset (Murattal)"],[1,"AbdulBaset (Mujawwad)"],[3,"Abdur-Rahman as-Sudais"],[10,"Saud ash-Shuraym"],[4,"Abu Bakr al-Shatri"],[5,"Hani ar-Rifai"],[9,"Al-Minshawi (Murattal)"],[8,"Al-Minshawi (Mujawwad)"],[11,"Mohamed al-Tablawi"]];
+const UR=[[234,"Fatah Muhammad Jalandhari"],[54,"Muhammad Junagarhi"],[97,"Tafheem ul Quran (Maududi)"],[151,"Mahmud al-Hasan"],[158,"Bayan ul Quran (Dr. Israr Ahmad)"],[819,"Wahiduddin Khan"]];
+const EN=[[20,"Saheeh International"],[84,"Mufti Taqi Usmani"],[85,"M.A.S. Abdel Haleem"],[203,"Al-Hilali & Khan"],[22,"A. Yusuf Ali"],[19,"M. Pickthall"]];
+const SPOKEN=[["","Arabic recitation"],["ur","Arabic + Urdu"],["uw","Arabic + Urdu word by word"],["en","Arabic + English"]];
+const TAF=[[160,"Ibn Kathir","Urdu","u"],[159,"Bayan ul Quran (Dr. Israr Ahmad)","Urdu","u"],[157,"Fi Zilal al-Quran","Urdu","u"],[818,"Tazkir ul Quran","Urdu","u"],[169,"Ibn Kathir (abridged)","English","e"],[168,"Ma'arif al-Qur'an","English","e"],[817,"Tazkirul Quran","English","e"],[16,"Al-Muyassar","Arabic","a"],[91,"Al-Sa'di","Arabic","a"],[14,"Ibn Kathir","Arabic","a"]];
+
+/* key: [colour class, title, English, Urdu, example ayah] */
+const RULES={
+ham_wasl:["silent","Hamzat al-Wasl","Pronounced only when you start on this word. Silent when you join from the word before.","اس لفظ سے پڑھنا شروع کریں تو پڑھا جاتا ہے، پچھلے لفظ سے ملا کر پڑھیں تو نہیں پڑھا جاتا۔","1:7"],
+laam_shamsiyah:["silent","Lam Shamsiyyah","The lam of ٱل is silent and the next (sun) letter is doubled. Sun letters: ت ث د ذ ر ز س ش ص ض ط ظ ل ن","لام نہیں پڑھا جاتا اور اگلا شمسی حرف تشدید کے ساتھ پڑھا جاتا ہے۔","1:7"],
+slnt:["silent","Silent letter","Written but not pronounced.","لکھا جاتا ہے مگر پڑھا نہیں جاتا۔","2:5"],
+madda_normal:["madd2","Madd Tabi'i (natural)","Stretch for 2 counts.","دو حرکات کے برابر کھینچیں۔","1:3"],
+madda_permissible:["madd246","Madd 'Arid / Leen","When you stop on this word, stretch for 2, 4 or 6 counts. If you do not stop, read it normally.","اس لفظ پر وقف کریں تو دو، چار یا چھ حرکات کھینچیں۔ وقف نہ کریں تو معمول کے مطابق پڑھیں۔","1:2"],
+madda_obligatory_mottasel:["madd45","Madd Muttasil (joined)","A hamza follows the madd letter in the same word. Stretch for 4 or 5 counts.","حرفِ مد کے بعد اسی لفظ میں ہمزہ آئے تو چار یا پانچ حرکات کھینچیں۔","2:19"],
+madda_obligatory_monfasel:["madd45","Madd Munfasil (separated)","The word ends in a madd letter and the next word starts with a hamza. Usually 4 or 5 counts in Hafs; some routes read 2.","حرفِ مد لفظ کے آخر میں ہو اور اگلا لفظ ہمزہ سے شروع ہو۔ روایتِ حفص میں عموماً چار یا پانچ حرکات، بعض طرق میں دو۔","2:33"],
+madda_necessary:["madd6","Madd Lazim (necessary)","A permanent sukun or shaddah follows the madd letter. Always 6 counts.","حرفِ مد کے بعد سکونِ لازم یا تشدید ہو تو ہمیشہ چھ حرکات کھینچیں۔","1:7"],
+qalaqah:["qal","Qalqalah","A light echo on ق ط ب ج د when the letter has sukun or you stop on it.","ق ط ب ج د ساکن ہوں یا ان پر وقف ہو تو آواز میں ہلکی جنبش پیدا کریں۔","112:1"],
+ghunnah:["gh","Ghunnah","Noon or meem with shaddah. Hold the nasal sound for 2 counts.","نون یا میم مشدد ہو تو دو حرکات تک ناک میں غنہ کریں۔","114:1"],
+ikhafa:["ikh","Ikhfa","Noon sakinah or tanween before one of 15 letters (ت ث ج د ذ ز س ش ص ض ط ظ ف ق ك). Hide the noon with a 2-count ghunnah.","نون ساکن یا تنوین کے بعد ان پندرہ حروف میں سے کوئی آئے تو نون کو چھپا کر غنہ کے ساتھ پڑھیں۔","2:33"],
+ikhafa_shafawi:["ikh","Ikhfa Shafawi","Meem sakinah before ب. Read the meem softly with ghunnah.","میم ساکن کے بعد ب آئے تو میم کو نرمی اور غنہ کے ساتھ پڑھیں۔","2:33"],
+idgham_ghunnah:["idg","Idgham with Ghunnah","Noon sakinah or tanween before ي ن م و. Merge into the next letter with a 2-count ghunnah.","نون ساکن یا تنوین کے بعد ي ن م و آئے تو غنہ کے ساتھ ملا کر پڑھیں۔","2:19"],
+idgham_wo_ghunnah:["idg","Idgham without Ghunnah","Noon sakinah or tanween before ل or ر. Merge fully, with no nasal sound.","نون ساکن یا تنوین کے بعد ل یا ر آئے تو بغیر غنہ کے ملا کر پڑھیں۔","112:4"],
+idgham_shafawi:["idg","Idgham Shafawi","Meem sakinah before another م. Merge them with ghunnah.","میم ساکن کے بعد م آئے تو دونوں کو غنہ کے ساتھ ملا کر پڑھیں۔","2:19"],
+idgham_mutajanisayn:["idg","Idgham Mutajanisayn","Two letters from the same place of articulation but with different qualities. The first merges into the second.","ایک ہی مخرج مگر مختلف صفات والے دو حروف آئیں تو پہلا دوسرے میں مدغم ہوتا ہے۔","2:256"],
+idgham_mutaqaribayn:["idg","Idgham Mutaqaribayn","Two letters close in articulation. The first merges into the second.","قریب المخرج دو حروف آئیں تو پہلا دوسرے میں مدغم ہوتا ہے۔","77:20"],
+iqlab:["iql","Iqlab","Noon sakinah or tanween before ب. Change the noon to a hidden meem with a 2-count ghunnah.","نون ساکن یا تنوین کے بعد ب آئے تو نون کو میم سے بدل کر غنہ کے ساتھ پڑھیں۔","2:33"]
+};
+
+/* ---------- storage ---------- */
+const HH=()=>document.querySelector("header").offsetHeight+14;
+/* ---------- storage ---------- */
+let S={ur:234,en:20,showUr:true,showEn:true,taj:true,full:false,say:true,flow:false,tra:"",theme:"auto",ar:34,rec:7,taf:160,rate:"1",rep:"1",ch:1,ay:1,marks:[]};
+try{Object.assign(S,JSON.parse(localStorage.getItem("quranReader")||"{}"))}catch{}
+const inQ=k=>{const m=/^(\d+):(\d+)$/.exec(k);return !!m&&!!CH[m[1]-1]&&+m[2]>=1&&+m[2]<=CH[m[1]-1].v};
+const isObj=x=>!!x&&typeof x==="object"&&!Array.isArray(x);
+/* repair anything unreadable in saved settings, so one bad entry can't break the app */
+function cleanS(){const has=(L,v)=>L.some(x=>x[0]===v),d=(k,ok,v)=>{if(!ok)S[k]=v};
+ d("rec",has(RECITERS,S.rec),7);d("ur",has(UR,S.ur),234);d("en",has(EN,S.en),20);d("taf",has(TAF,S.taf),160);d("tra",has(SPOKEN,S.tra),"");d("rate",["0.75","1","1.25"].includes(S.rate),"1");d("rep",["0","1","2","3","5"].includes(S.rep),"1");d("theme",["auto","light","dark"].includes(S.theme),"auto");d("ar",S.ar>=24&&S.ar<=56,34);d("ch",Number.isInteger(S.ch)&&S.ch>=1&&S.ch<=114,1);d("ay",Number.isInteger(S.ay)&&S.ay>=1,1);d("marks",Array.isArray(S.marks),[]);S.marks=[...new Set(S.marks.filter(k=>typeof k==="string"))];for(const [k,v] of Object.entries({showUr:true,showEn:true,taj:true,full:false,say:true,flow:false,tip:false,cr:false,vok:false}))d(k,typeof S[k]==="boolean",v);d("vl",["en","ur"].includes(S.vl),/^ur/i.test(navigator.language)?"ur":"en");d("tx",[90,100,115,130,150].includes(S.tx),100);d("off",typeof S.off==="number"&&S.off>0,0)}
+/* before any menu reads a setting */
+cleanS();
+function cleanHz(h){const o={plan:null,items:{},weak:{},days:{}},N=Number.isInteger,q=h.plan;if(!isObj(h))return o;
+ if(isObj(q)&&N(q.s)&&N(q.f)&&N(q.t)&&CH[q.s-1]&&q.f>=1&&q.f<=q.t&&q.t<=CH[q.s-1].v)o.plan={s:q.s,f:q.f,t:q.t,per:N(q.per)&&q.per>=1&&q.per<=50?q.per:3};
+ for(const [k,x] of Object.entries(isObj(h.items)?h.items:{}))if(inQ(k)&&isObj(x)&&N(x.due)&&N(x.iv)&&x.iv>=0&&N(x.add))o.items[k]={add:x.add,iv:Math.min(30,x.iv),due:x.due,n:N(x.n)?x.n:0,...(N(x.l)?{l:x.l}:{})};
+ for(const [k,w] of Object.entries(isObj(h.weak)?h.weak:{}))if(inQ(k)&&isObj(w)){const g=Object.fromEntries(Object.entries(w).filter(([i,c])=>/^\d+$/.test(i)&&N(c)&&c>0).map(([i,c])=>[i,Math.min(5,c)]));if(Object.keys(g).length)o.weak[k]=g}
+ for(const [d,x] of Object.entries(isObj(h.days)?h.days:{}))if(/^\d+$/.test(d)&&isObj(x))o.days[d]={n:N(x.n)?x.n:0,r:N(x.r)?x.r:0};return o}
+let full1=false;const noRoom=()=>{if(!full1){full1=true;toast("Your phone is not letting the app save. Free some space, or check that Chrome may store data.")}};
+const save=()=>{try{localStorage.setItem("quranReader",JSON.stringify(S))}catch{noRoom()}};
+const mem=new Map();
+const dbp=new Promise(r=>{try{const q=indexedDB.open("quranReader2",1);q.onupgradeneeded=()=>q.result.createObjectStore("c");q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch{r(null)}});
+try{indexedDB.deleteDatabase("quranReader")}catch{}
+/* packed data: gzip + base64 */
+async function unpack(b){const x=await fetch("data:application/octet-stream;base64,"+b.trim());return new Response(x.body.pipeThrough(new DecompressionStream("gzip"))).json()}
+async function pack(o){const z=await new Response(new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream("gzip"))).blob();return new Promise((a,b)=>{const f=new FileReader();f.onload=()=>a(f.result.slice(f.result.indexOf(",")+1));f.onerror=b;f.readAsDataURL(z)})}
+const pkP={},packed=k=>PK[k]?(pkP[k]=pkP[k]||unpack(PK[k]).then(v=>{PK[k]=1;return v})):null;
+async function cdel(k){mem.delete(k);const db=await dbp;if(db)try{db.transaction("c","readwrite").objectStore("c").delete(k)}catch{}}
+async function cget(k){if(PK.core){const t=/^T(\d+)$/.exec(k);if(t&&PK["tr"+t[1]])return packed("tr"+t[1]);const c=await packed("core");if(c[k]!==undefined)return c[k]}if(mem.has(k))return mem.get(k);const db=await dbp;if(!db)return;
+ return new Promise(r=>{try{const q=db.transaction("c").objectStore("c").get(k);q.onsuccess=()=>{if(q.result!==undefined)mem.set(k,q.result);r(q.result)};q.onerror=()=>r()}catch{r()}})}
+async function cput(k,v){mem.set(k,v);const db=await dbp;if(!db)return false;
+ return new Promise(r=>{try{const t=db.transaction("c","readwrite");t.objectStore("c").put(v,k);t.oncomplete=()=>r(true);t.onerror=t.onabort=()=>r(false)}catch{r(false)}})}
+async function get(path){let err;for(let i=0;i<3;i++){try{const r=await fetch(API+path,AbortSignal.timeout?{signal:AbortSignal.timeout(/chapter|page|ayah/.test(path)?30000:90000)}:{});if(r.ok)return await r.json();err=new Error("HTTP "+r.status);if(r.status<500&&r.status!==429)break}catch(e){err=e}await new Promise(r=>setTimeout(r,500*(i+1)))}throw err}
+/* names of ayahs, numbers and sound addresses are checked before use, whether they come from the internet or from storage */
+const KEY=/^\d{1,3}:\d{1,3}$/,whole=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b,fits=(ok,v)=>{try{return !!ok(v)}catch{return false}};
+const okMap=(o,min=1)=>{const E=Object.entries(o);return E.length>=min&&E.every(([k,x])=>KEY.test(k)&&typeof x==="string")};
+const okCH=L=>Array.isArray(L)&&L.length===114&&L.every((c,i)=>c.id===i+1&&whole(c.v,3,286)&&[c.n,c.a,c.m].every(x=>typeof x==="string"));
+const SND=/(^|\.)(quran\.com|qurancdn\.com|quranicaudio\.com|everyayah\.com|quran\.foundation)$/,okURL=u=>{const x=new URL(u);return x.protocol==="https:"&&SND.test(x.hostname)};
+const okAU=o=>{const E=Object.entries(o);return E.length>0&&E.every(([k,x])=>KEY.test(k)&&okURL(x.u)&&Array.isArray(x.s))};
+/* saved copies are renewed in the background after a week, so corrections at the source reach everyone */
+const WEEK=7*864e5,seenK=new Set(),stamp=k=>cput("@"+k,Date.now());
+async function freshen(k,f,ok){if(PK.core||!navigator.onLine||seenK.has(k)||k==="font")return;seenK.add(k);const t=await cget("@"+k);if(t&&Date.now()-t<WEEK)return;await new Promise(r=>setTimeout(r,3000));try{const v=await f();if(ok&&!fits(ok,v))return;await cput(k,v);stamp(k)}catch{}}
+async function cached(k,f,ok){let c=await cget(k);if(c!==undefined&&ok&&!fits(ok,c)){await cdel(k);c=undefined}if(c!==undefined){freshen(k,f,ok);return c}
+ const v=await f();if(ok&&!fits(ok,v))throw new Error("The data did not arrive as expected.");await cput(k,v);stamp(k);return v}
+
+/* Quran font, kept on the device so offline reading looks the same */
+const getFont=()=>cached("font",async()=>{const x=await fetch("https://verses.quran.foundation/fonts/quran/hafs/uthmanic_hafs/UthmanicHafs1Ver18.woff2");if(!x.ok)throw new Error("HTTP "+x.status);return x.arrayBuffer()});
+(async()=>{try{const b=await getFont();const f=new FontFace("Uthmanic",typeof b==="string"?`url(data:font/woff2;base64,${b})`:b);await f.load();document.fonts.add(f);moved||playing||!cur||S.ay<2||jump(S.ay)}catch{}})();
+
+(async()=>{const u=await cget("fontU");if(u)try{const f=new FontFace("Urdu Embedded",`url(data:font/woff2;base64,${u})`);await f.load();document.fonts.add(f)}catch{}
+ for(const [u,rg] of await cget("fontL")||[])try{const f=new FontFace("Readex Embedded",`url(data:font/woff2;base64,${u})`,{unicodeRange:rg,weight:"400 600"});await f.load();document.fonts.add(f)}catch{}})();
+
+/* ---------- data ---------- */
+let CH=[];
+async function pages(path,key){let out=[],p=1;for(;;){const j=await get(path+"&page="+p);out=out.concat(j[key]);p=j.pagination&&j.pagination.next_page;if(!p)return out}}
+const getChapters=()=>cached("chapters",async()=>(await get("/chapters?language=en")).chapters.map(c=>({id:Number(c.id),n:String(c.name_simple),a:String(c.name_arabic),m:String(c.translated_name.name),v:Number(c.verses_count),p:String(c.revelation_place),b:!!c.bismillah_pre})),okCH);
+const RK=Object.keys(RULES);
+async function fetchSurah(n){
+ const u=l=>`/verses/by_chapter/${n}?language=${l}&words=true&per_page=300`+(l==="ur"?"&word_fields=text_qpc_hafs,text_uthmani_tajweed":"");
+ const [a,b]=await Promise.all([pages(u("ur"),"verses"),pages(u("en"),"verses")]);
+ const en=new Map();b.forEach(v=>v.words.forEach(w=>en.set(w.id,w.translation&&w.translation.text)));
+ return a.map(v=>{const W=v.words.filter(w=>w.char_type_name==="word"),K=tajwid(W.map(w=>w.text_qpc_hafs),W.map(w=>w.text_uthmani_tajweed||""));
+  return{n:Number(v.verse_number),sj:!!v.sajdah_number,e:(v.words.find(w=>w.char_type_name==="end")||{}).text||String(v.verse_number),
+   w:W.map((w,i)=>({q:w.text_qpc_hafs,k:K[i]&&K[i].map(c=>c?RK.indexOf(c).toString(36):".").join(""),u:w.translation&&w.translation.language_name==="urdu"?(w.translation.text||"").trim():"",e:(en.get(w.id)||"").trim(),r:(w.transliteration&&w.transliteration.text)||""}))}})}
+/* every surah must match the fingerprint of the copy that was checked word by word */
+const sure=(n,v)=>fits(v=>v.every((x,i)=>x.n===i+1&&Array.isArray(x.w)),v)&&hash(v.map(x=>x.w.map(w=>w.q).join(" ")).join("\n"))===HASHES[n-1];
+class TextError extends Error{}
+async function getSurah(n){const k="v"+n;let v=await cget(k);if(v&&sure(n,v)){freshen(k,()=>fetchSurah(n),x=>sure(n,x));return v}if(v)await cdel(k);v=await fetchSurah(n);if(!sure(n,v))throw new TextError("mismatch");await cput(k,v);stamp(k);return v}
+(async()=>{const db=await dbp;if(!db)return;try{const t=db.transaction("c","readwrite").objectStore("c");for(let i=1;i<115;i++)t.delete("s"+i)}catch{}})();
+/* typing slips in the source's copy of the Jalandhari translation, corrected against a second copy */
+const FIX={234:{"6:44":["گی گئی تھی","کی گئی تھی"],"18:110":["تمہاری کا ایک","تمہاری طرح کا ایک"],"21:108":["خدا کی طرح سے","خدا کی طرف سے"],"67:3":["آفرنیش","آفرینش"]}};
+const tr=(id,t)=>{const f=FIX[id]&&FIX[id][t.verse_key],p=plain(t.text);return f?p.replace(f[0],f[1]):p};
+const fetchT=async id=>{const o={};(await get(`/quran/translations/${id}?fields=verse_key`)).translations.forEach(t=>o[t.verse_key]=tr(id,t));return o},getAll=id=>cached("T"+id,()=>fetchT(id),okMap);
+async function getTrans(id,n){const all=await cget("T"+id);if(all&&fits(okMap,all)){freshen("T"+id,()=>fetchT(id),okMap);return all}
+ return cached("t"+id+"_"+n,async()=>{const o={};(await get(`/quran/translations/${id}?chapter_number=${n}&fields=verse_key`)).translations.forEach(t=>o[t.verse_key]=tr(id,t));return o},okMap)}
+const getArabic=()=>cached("AR",async()=>{const o={};(await get("/quran/verses/imlaei")).verses.forEach(v=>o[v.verse_key]=v.text_imlaei);return o},okMap);
+const getQ=()=>cached("QPC",async()=>{const o={};(await get("/quran/verses/qpc_hafs")).verses.forEach(v=>o[v.verse_key]=v.text_qpc_hafs.replace(/[\s\u00a0]*[\u0660-\u0669]+$/,""));
+ if(hash(Object.values(o).map(x=>x.replace(/\s/g,"")).join("\n"))!==HASHQ)throw new TextError("mismatch");return o},okMap);
+const getAudio=n=>cached("a"+S.rec+"_"+n,async()=>{const o={};(await pages(`/recitations/${S.rec}/by_chapter/${n}?fields=segments&per_page=300`,"audio_files")).forEach(f=>o[f.verse_key]={u:/^https?:/.test(f.url)?f.url.replace(/^http:/,"https:"):f.url.startsWith("//")?"https:"+f.url:"https://verses.quran.com/"+f.url,s:(f.segments||[]).map(x=>x.map(Number))});return o},okAU);
+
+/* colour whole letters only, so a mark is never split from its letter */
+function wordHTML(w){const c=clus(chs(w.q));return c.map((x,j)=>{const t=esc(x.x.map(y=>y[0]).join("")),k=w.k&&w.k[j]!=="."&&w.k[j]?RK[parseInt(w.k[j],36)]:"";return k&&RULES[k]?`<span class="${RULES[k][0]}">${t}</span>`:t}).join("")}
+const rulesOf=w=>w.k?[...new Set([...w.k].filter(x=>x!==".").map(x=>RK[parseInt(x,36)]))]:[];
+
+/* ---------- reader ---------- */
+let cur=null,BIS="",V=[],TU={},TE={},tok=0,st;
+addEventListener("scroll",()=>{clearTimeout(st);st=setTimeout(()=>{if(!cur||view!=="read"||Date.now()<hold)return;const line=innerHeight*.3,E=document.getElementsByClassName("ay");let lo=0,hi=E.length-1,a=1;while(lo<=hi){const m=(lo+hi)>>1;if(E[m].getBoundingClientRect().top<=line){a=m+1;lo=m+1}else hi=m-1}S.ay=a;save();if(!playing)label()},150)},{passive:true});
+const fail=(el,retry,e)=>{el.innerHTML=e instanceof TextError?`<div class="msg"><p><b>This text is not being shown.</b></p><p class="note">What arrived does not match the copy that was checked word by word, so the app has held it back.</p><button class="btn main">Try again</button></div>`:`<div class="msg"><p><b>Couldn't reach Quran.com.</b></p><p class="note">Check your internet connection. If you are looking at this inside a preview, download the file and open it in Chrome or Edge instead.</p><button class="btn main">Try again</button></div>`;el.querySelector("button").onclick=retry};
+async function load(n,ay=1,opts={}){
+ const my=++tok,first=!CH.length;hidePop();if(!opts.keepAudio)stop();
+ if(!CH.length||cur!==n)$("main").innerHTML='<p class="msg">Loading…</p>';
+ try{
+  if(!CH.length){CH=await getChapters();S.marks=S.marks.filter(inQ);hz=cleanHz(hz)}if(!BIS)BIS=(await getSurah(1))[0].w.map(w=>w.q).join(" ");
+  const [v,tu,te]=await Promise.all([getSurah(n),getTrans(S.ur,n),getTrans(S.en,n)]);
+  if(my!==tok)return;ay=Math.min(Math.max(1,Math.round(+ay)||1),v.length);cur=n;V=v;TU=tu;TE=te;
+ }catch(e){if(my===tok){const re=()=>load(n,ay);fail($("main"),re,e);if(!CH.length&&(view==="recite"||view==="hifz"))fail($(view==="recite"?"vRecite":"vHifz"),re,e)}return}
+ S.ch=n;S.ay=ay;save();hold=Date.now()+700;render();
+ if(view==="home")drawHome();else if(view==="recite"||view==="hifz"){if(first)drawSec()}else if(view==="read"){if(ay>1)jump(ay);else scrollTo({top:0,behavior:"instant"})}
+}
+const ic=(n,c="")=>`<svg class="i ${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+function render(){
+ const c=CH[cur-1];$("openSurah").firstElementChild.textContent=`${c.id}. ${c.n}`;document.title=c.n+" – My Quran App";
+ const m=$("main");m.classList.toggle("tj",S.taj);m.classList.toggle("flow",S.flow);
+ m.innerHTML=`<div class="head"><div class="nm" lang="ar" dir="rtl">${esc(c.a)}</div><h1>${esc(c.n)}</h1><p>${esc(c.m)}</p><p>${c.v} ayahs, revealed in ${c.p==="makkah"?"Makkah":"Madinah"}</p>
+ <div class="split"><button class="btn" data-all></button><select id="hTra" aria-label="What to play">${SPOKEN.map(([a,b])=>`<option value="${a}" ${a===S.tra?"selected":""}>${b}</option>`).join("")}</select></div><div class="acts"><span class="seg"><button data-view="0" aria-pressed="${!S.flow}">Text with meaning</button><button data-view="1" aria-pressed="${S.flow}">Arabic text</button></span></div></div>`
+ +(c.b?`<p class="bism" lang="ar" dir="rtl">${esc(BIS)}</p>`:"")
+ +(S.tip?"":`<div class="tip1"><span>Tap any word to hear it and see its meaning.</span><button class="btn" data-tip>Got it</button></div>`)+`<div class="verses">`+V.map(v=>{const k=cur+":"+v.n;return `${JUZ.indexOf(k)>0?`<p class="juz">Juz ${JUZ.indexOf(k)+1} begins</p>`:""}<section class="ay" id="a${v.n}" data-n="${v.n}"><p class="ar" lang="ar">${v.w.map((w,i)=>`<span class="w" role="button" tabindex="${i?-1:0}" data-i="${i}">${wordHTML(w)}</span>`).join(" ")} <span class="end">${esc(v.e)}</span></p>`
+ +(S.showUr?`<p class="ur" lang="ur">${esc(TU[k])}</p>`:"")+(S.showEn?`<p class="en">${esc(TE[k])}</p>`:"")
+ +`<div class="acts"><span class="ref">${k}</span>${v.sj||k==="22:77"?`<span class="note">Sajdah ayah${k==="22:77"?" (schools differ)":""}</span>`:""}<button class="pl" data-a="play">${ic("play")}<span>Play</span></button><button class="pl" data-a="taf">${ic("book")}<span>Tafsir</span></button><button class="pl" data-a="mark" aria-pressed="${S.marks.includes(k)}">${ic("mark")}<span>${S.marks.includes(k)?"Saved":"Save"}</span></button></div></section> `}).join("")+"</div>"
+ +`<div class="pager"><button class="btn" data-go="${cur-1}" ${cur<2?"disabled hidden":""}>Previous surah</button><span></span><button class="btn" data-go="${cur+1}" ${cur>113?"disabled hidden":""}>Next surah</button></div><p class="foot"><button class="pl" data-src>Where the text and audio come from</button></p>`;
+ setHH();label();paint();sideRefresh();
+ (window.requestIdleCallback||setTimeout)(()=>{if(cur<114&&navigator.onLine)getSurah(cur+1).catch(()=>{})});
+}
+let hold=0;
+function jump(n,smooth){const e=$("a"+n);if(!e)return;hold=Date.now()+(smooth?900:700);S.ay=n;save();
+ if(smooth){e.scrollIntoView({block:"start",behavior:"smooth"});return}
+ let i=0;const go=()=>{if(!e.isConnected)return;const y=e.getBoundingClientRect().top;if(i===0||Math.abs(y-HH())>3)e.scrollIntoView({block:"start",behavior:"instant"});if(++i<12)requestAnimationFrame(go);else label()};go()}
+function goto(k){const [c,a]=k.split(":").map(Number);document.querySelectorAll("dialog[open]").forEach(d=>d.close());if(view!=="read"){S.ay=c===cur?a:S.ay;show("read")}if(c===cur){S.ay=a;jump(a)}else load(c,a)}
+$("main").addEventListener("change",e=>{if(e.target.id==="hTra")setTra(e.target.value)});
+$("main").addEventListener("click",e=>{
+ if(e.target.closest("[data-tip]")){S.tip=true;save();e.target.closest(".tip1").remove();return}
+ if(e.target.closest("[data-src]"))return openSrc();
+ if(e.target.closest("[data-all]"))return playing?pause():pos?resume():play(1);
+ const vw=e.target.closest("[data-view]");if(vw){const f=vw.dataset.view==="1",at=S.ay;if(f!==S.flow){hidePop();S.flow=f;save();$("main").classList.toggle("flow",f);document.querySelectorAll("[data-view]").forEach(b=>b.setAttribute("aria-pressed",(b.dataset.view==="1")===f));if(at>1)jump(at)}return}
+ const g=e.target.closest("[data-go]");if(g)return load(+g.dataset.go);
+ const b=e.target.closest("[data-a]");if(!b)return;const n=+b.closest(".ay").dataset.n,k=cur+":"+n;
+ if(b.dataset.a==="play")playing&&pos===n?pause():play(n);
+ if(b.dataset.a==="taf")openTaf(cur,n);
+ if(b.dataset.a==="mark"){const i=S.marks.indexOf(k);i<0?S.marks.push(k):S.marks.splice(i,1);save();b.setAttribute("aria-pressed",i<0);b.lastElementChild.textContent=i<0?"Saved":"Save";sideRefresh()}
+});
+
+/* ---------- word card ---------- */
+const pop=$("pop"),hover=matchMedia("(hover:hover) and (pointer:fine)");
+let sel=null,pinned=false,ht;
+function showPop(el,pin){
+ clearTimeout(ht);if(sel===el&&!pop.hidden){pinned=pinned||pin;return}
+ if(sel)sel.classList.remove("sel");sel=el;pinned=pin;el.classList.add("sel");drawPop();
+}
+function drawPop(){
+ const n=+sel.closest(".ay").dataset.n,w=V[n-1].w[+sel.dataset.i],k=cur+":"+n,rs=rulesOf(w);
+ pop.classList.toggle("tj",S.taj);
+ pop.innerHTML=`<div class="pa" lang="ar">${wordHTML(w)}</div>${w.r?`<div class="tr">${esc(w.r)}</div>`:""}
+ ${w.u?`<p class="ur" lang="ur">${esc(w.u)}</p>`:'<p class="note">The source gives no separate Urdu meaning for this word.</p>'}<p class="en">${esc(w.e)}</p>
+ ${rs.length?`<div class="rules tj">${rs.map(r=>`<details><summary><span class="sw ${RULES[r][0]}"></span>${esc(RULES[r][1])}${ic("down")}</summary><p>${esc(RULES[r][2])}</p></details>`).join("")}</div>`:w.k===null?'<p class="note" style="margin:8px 0 0">Tajwid colours are left off this word because the two checks could not be matched.</p>':""}
+ <div class="acts"><button class="btn" data-p="say">Hear word</button><button class="btn" data-p="full" aria-pressed="${S.full}">Full ayah</button><button class="btn" data-p="taf">Tafsir</button></div>
+ ${S.full?`<div class="full"><p class="ur" lang="ur">${esc(TU[k])}</p><p class="en">${esc(TE[k])}</p></div>`:""}`;
+ pop.hidden=false;pop.scrollTop=0;place();
+}
+function place(){pop.style.maxHeight="";const r=sel.getClientRects()[0]||sel.getBoundingClientRect(),wd=pop.offsetWidth,W=document.documentElement.clientWidth;
+ const floor=$("player").getBoundingClientRect().top-6,top=document.querySelector("header").getBoundingClientRect().bottom+6,below=floor-r.bottom-6,above=r.top-6-top;
+ const h=pop.offsetHeight,down=h<=below||below>=above;pop.style.maxHeight=Math.max(180,down?below:above)+"px";
+ pop.style.left=Math.min(Math.max(12,r.left+r.width/2-wd/2),W-wd-12)+scrollX+"px";pop.style.top=(down?r.bottom+6:r.top-6-pop.offsetHeight)+scrollY+"px"}
+function hidePop(){clearTimeout(ht);pop.hidden=true;pinned=false;if(sel)sel.classList.remove("sel");sel=null}
+const later=()=>{clearTimeout(ht);if(!pinned)ht=setTimeout(hidePop,280)};
+$("main").addEventListener("mouseover",e=>{if(!hover.matches||pinned)return;const w=e.target.closest(".w");if(w){clearTimeout(ht);ht=setTimeout(()=>showPop(w,false),sel?120:60)}});
+$("main").addEventListener("mouseout",e=>{if(hover.matches&&e.target.closest(".w"))later()});
+pop.addEventListener("mouseenter",()=>clearTimeout(ht));pop.addEventListener("mouseleave",()=>{if(hover.matches)later()});
+document.addEventListener("click",e=>{const w=e.target.closest("#main .w");if(w){showPop(w,true);if(S.say)sayWord(w);return}if(!e.target.closest("#pop")&&!pop.hidden&&e.target.isConnected)hidePop()});
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape"&&!pop.hidden){const b=sel,had=pop.contains(document.activeElement);hidePop();if(had&&b)b.focus({preventScroll:true});return}
+ const w=e.target.closest&&e.target.closest(".w[role=button]");if(!w)return;
+ if(e.key==="Enter"||e.key===" "){e.preventDefault();w.click();if(!pop.hidden&&sel===w){const b=pop.querySelector("button");if(b)b.focus({preventScroll:true})}return}
+ if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();const L=[...w.closest(".page,#main").querySelectorAll(".w")],n=L[L.indexOf(w)+(e.key==="ArrowLeft"?1:-1)];if(n){w.tabIndex=-1;n.tabIndex=0;n.focus()}}});
+/* a word card closes once its word, or the card itself, runs under the bars */
+addEventListener("scroll",()=>{if(pop.hidden||!sel)return;const a=document.querySelector("header").getBoundingClientRect().bottom,b=$("player").getBoundingClientRect().top,w=sel.getBoundingClientRect(),p=pop.getBoundingClientRect();if(w.bottom<a||w.top>b||p.top<a-24||p.bottom>b+24)hidePop()},{passive:true});
+addEventListener("resize",()=>{if(!pop.hidden&&sel)place()});
+pop.addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(!b||!sel)return;const n=+sel.closest(".ay").dataset.n;pinned=true;
+ if(b.dataset.p==="say")sayWord(sel)
+ if(b.dataset.p==="full"){S.full=!S.full;save();drawPop()}
+ if(b.dataset.p==="taf"){hidePop();openTaf(cur,n)}});
+
+/* ---------- word sound: files are numbered by the word's place in the ayah ---------- */
+const p3=x=>String(x).padStart(3,"0"),wordURL=(s,a,i)=>`https://audio.qurancdn.com/wbw/${p3(s)}_${p3(a)}_${p3(i)}.mp3`;
+async function blobGet(u){const db=await dbp;if(!db)return;return new Promise(r=>{try{const q=db.transaction("c").objectStore("c").get("au:"+u);q.onsuccess=()=>r(q.result);q.onerror=()=>r()}catch{r()}})}
+async function blobPut(u,b){const db=await dbp;if(!db)return false;return new Promise(r=>{try{const t=db.transaction("c","readwrite");t.objectStore("c").put(b,"au:"+u);t.oncomplete=()=>r(true);t.onerror=t.onabort=()=>r(false)}catch{r(false)}})}
+let objU={};async function setSrc(a,u,key){const b=await blobGet(u);if(objU[key]){URL.revokeObjectURL(objU[key]);objU[key]=null}return()=>{a.src=b?(objU[key]=URL.createObjectURL(b)):u}}
+let wt=0;
+const sayWord=el=>sayAt(cur,+el.closest(".ay").dataset.n,+el.dataset.i+1);
+async function sayAt(s,n,i){const my=++wt;if(playing)pause();if(!clipAu.paused)clipStop();wordAu.pause();const go=await setSrc(wordAu,wordURL(s,n,i),"w");if(my!==wt)return;go();
+ try{await wordAu.play()}catch(x){if(my===wt&&x.name!=="AbortError")toast(navigator.onLine?"Couldn't play that word":"Word sound needs internet, unless you saved this surah's sound")}}
+
+/* ---------- recitation ---------- */
+const au=new Audio(),wordAu=new Audio(),nextAu=new Audio();nextAu.preload="auto";au.preload="auto";
+const SPK={ur:["https://everyayah.com/data/translations/urdu_shamshad_ali_khan_46kbps/","Shamshad Ali Khan"],uw:["https://everyayah.com/data/translations/urdu_farhat_hashmi/","Farhat Hashmi"],en:["https://everyayah.com/data/English/Sahih_Intnl_Ibrahim_Walk_192kbps/","Ibrahim Walk"]};
+const trURL=(s,a)=>SPK[S.tra][0]+p3(s)+p3(a)+".mp3";
+let phase="ar";
+const unspeak=()=>document.querySelectorAll(".speaking").forEach(x=>x.classList.remove("speaking"));
+/* after the Arabic, the same ayah in Urdu or English */
+async function playTr(){const my=++pt,ch=cur,n=pos;phase="tr";segs=[];unlight();const go=await setSrc(au,trURL(ch,n),"a");if(my!==pt||ch!==cur)return;go();au.playbackRate=+S.rate;const l=document.querySelector(`#a${n} .${S.tra==="en"?"en":"ur"}`);unspeak();if(l)l.classList.add("speaking");label();
+ try{await au.play()}catch(x){if(my===pt&&x.name!=="AbortError"){toast("The spoken translation couldn't be played");after()}}}
+function after(){unspeak();if(!playing)return;if(S.rep==="0")play(pos);else if(pos<V.length)play(pos+1);else stop()}
+let playing=false,pos=0,left=1,segs=[],raf,pt=0,lit=null;
+async function play(n){
+ const my=++pt,ch=cur;wt++;hidePop();wordAu.pause();let A;
+ try{A=await getAudio(ch)}catch{toast("Couldn't load the recitation");return}
+ if(my!==pt||ch!==cur||!A[ch+":"+n]){return}
+ const go=await setSrc(au,A[ch+":"+n].u,"a");if(my!==pt||ch!==cur)return;pos=n;left=+S.rep||Infinity;segs=A[ch+":"+n].s;go();au.playbackRate=+S.rate;phase="ar";unspeak();playing=true;paint();label();
+ const e=$("a"+n),r=e.getBoundingClientRect();if(r.top<HH()-6||r.top>innerHeight*.55)jump(n,true);
+ try{await au.play()}catch(x){if(my===pt&&x.name!=="AbortError"){playing=false;paint();label();toast("Couldn't play this recitation")}return}
+ tick();if(my===pt)warm(A,n);
+}
+function pause(){pt++;au.pause();playing=false;paint();label()}
+function stop(){pause();pos=0;phase="ar";unspeak();unlight();au.removeAttribute("src");au.load();nextAu.removeAttribute("src");nextAu.load();paint()}
+function resume(){if(pos&&au.src){pt++;playing=true;au.play().catch(()=>{});paint();label();tick()}else play(S.ay||1)}
+au.onended=()=>{if(!playing)return;if(phase==="tr")return after();if(S.tra&&(S.rep==="0"||left<=1))return playTr();if(--left>0){au.currentTime=0;au.play().catch(()=>{});tick();return}if(pos<V.length)play(pos+1);else stop()};
+function unlight(){if(lit)lit.classList.remove("now");lit=null}
+function tick(){cancelAnimationFrame(raf);if(!playing||phase!=="ar")return;const t=au.currentTime*1000,s=segs.find(s=>s.length>=4&&t>=s[2]&&t<=s[3]);
+ if(s){const el=document.querySelector(`#a${pos} .w[data-i="${s[1]-1}"]`);if(el!==lit){unlight();if(el){el.classList.add("now");lit=el}}}
+ raf=requestAnimationFrame(tick)}
+function paint(){document.querySelectorAll(".ay.on").forEach(e=>e.classList.remove("on"));const set=(b,on)=>{b.innerHTML=ic(on?"pause":"play")+`<span>${on?"Pause":"Play"}</span>`;on?b.setAttribute("aria-pressed","true"):b.removeAttribute("aria-pressed")};
+ document.querySelectorAll('[data-a=play][aria-pressed=true]').forEach(b=>set(b,false));
+ if(!playing)unlight();const e=pos&&$("a"+pos);if(e){e.classList.add("on");if(playing)set(e.querySelector("[data-a=play]"),true)}
+ const all=document.querySelector("[data-all]");if(all)all.innerHTML=playing?ic("pause")+"Pause":ic("play","solid")+(pos?"Continue":"Play surah");
+ $("pPlay").innerHTML=ic(playing?"pause":"play");$("pPlay").setAttribute("aria-label",playing?"Pause":"Play")}
+function label(){if(cur){const n=pos||S.ay;$("pNow").textContent=`Ayah ${n} of ${V.length}`;$("pWho").textContent=phase==="tr"&&S.tra?SPK[S.tra][1]:(RECITERS.find(x=>x[0]===S.rec)||RECITERS[0])[1];$("pBar").firstElementChild.style.width=n/V.length*100+"%"}}
+$("pPlay").onclick=()=>playing?pause():resume();
+$("pPrev").onclick=()=>{const n=(pos||S.ay)-1;if(n>0)play(n)};
+$("pNext").onclick=()=>{const n=(pos||S.ay)+1;if(n<=V.length)play(n)};
+$("pRep").onchange=e=>{S.rep=e.target.value;left=+S.rep||Infinity;save()};
+$("pRate").onchange=e=>{S.rate=e.target.value;au.playbackRate=+S.rate;save()};
+$("pRep").value=S.rep;$("pRate").value=S.rate;
+const setTra=v=>{S.tra=v;save();$("pTra").value=v;if($("hTra"))$("hTra").value=v;if(phase==="tr"){if(playing)after();else stop()}label()};
+$("pTra").innerHTML=SPOKEN.map(([a,b])=>`<option value="${a}">${b}</option>`).join("");$("pTra").value=S.tra;$("pTra").onchange=e=>setTra(e.target.value);
+const setRec=id=>{S.rec=id;save();stop();$("pRec").value=id;label()};
+$("pRec").innerHTML=RECITERS.map(([i,n])=>`<option value="${i}">${esc(n)}</option>`).join("");$("pRec").value=S.rec;$("pRec").onchange=e=>setRec(+e.target.value);
+$("pMore").onclick=()=>{const o=$("pOpt");o.hidden=!o.hidden;$("pMore").setAttribute("aria-expanded",!o.hidden)};
+document.addEventListener("click",e=>{if(!$("pOpt").hidden&&!e.target.closest("#player")){$("pOpt").hidden=true;$("pMore").setAttribute("aria-expanded","false")}});
+/* fetch the next ayah early so recitation runs on without a gap */
+const warm=(A,n)=>{const x=A[cur+":"+(n+1)];if(!navigator.onLine)return;if(S.tra)nextAu.src=trURL(cur,n);else if(x)nextAu.src=x.u};
+
+/* ---------- surah list ---------- */
+const open=id=>{hidePop();$(id).showModal()};
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
+document.querySelectorAll("dialog").forEach(d=>d.addEventListener("click",e=>{if(e.target===d)d.close()}));
+const JUZ="1:1 2:142 2:253 3:93 4:24 4:148 5:82 6:111 7:88 8:41 9:93 11:6 12:53 15:1 17:1 18:75 21:1 23:1 25:21 27:56 29:46 33:31 36:28 39:32 41:47 46:1 51:31 58:1 67:1 78:1".split(" ");
+const refOf=q=>{const j=/^(?:juz|para|sipara|پارہ|جزء)\s*(\d{1,2})$/i.exec(q.trim());if(j&&JUZ[j[1]-1])return JUZ[j[1]-1];const m=q.trim().match(/^(\d{1,3})\s*[:\s.]\s*(\d{1,3})$/);return m&&CH[m[1]-1]&&+m[2]>=1&&+m[2]<=CH[m[1]-1].v?`${+m[1]}:${+m[2]}`:null};
+function surahHTML(q){const nq=norm(q).replace(/[^\p{L}\p{N}]/gu,""),ref=refOf(q);
+ const L=CH.filter(c=>!nq||String(c.id)===nq||norm(c.n+c.m+c.a).replace(/[^\p{L}\p{N}]/gu,"").includes(nq));
+ return(ref?`<button class="btn main" data-k="${ref}">Go to ${ref}</button>`:"")
+ +(!q&&S.marks.length?`<p class="note" style="margin:0 0 8px">Saved ayahs</p><div class="acts" style="margin:0 0 16px">${S.marks.filter(inQ).map(k=>`<button class="btn" data-k="${esc(k)}">${esc(CH[k.split(":")[0]-1].n)} ${esc(k)}</button>`).join("")}</div>`:"")
+ +(q?"":`<details class="jz"><summary>Go to a juz</summary><div class="acts">${JUZ.map((k,i)=>`<button class="btn" data-k="${k}" aria-label="Juz ${i+1}, starts at ${k}">${i+1}</button>`).join("")}</div></details>`)
+ +(ref?"":L.map(c=>`<button class="item" data-k="${c.id}:1" ${c.id===cur?'aria-current="true"':""}><span class="end">${c.id}</span><span class="mid">${esc(c.n)}<small>${esc(c.m)}, ${c.v} ayahs</small></span><span class="an" lang="ar">${esc(c.a)}</span></button>`).join("")||'<p class="note">No surah matches that. Try a number from 1 to 114.</p>')}
+const listSurahs=()=>{$("sList").innerHTML=surahHTML($("sFilter").value)};
+const wide=matchMedia("(min-width:1100px)");let sideCur=0;
+function sideRefresh(){if(!CH.length||!wide.matches)return;$("sideList").innerHTML=surahHTML($("sideF").value);if(sideCur!==cur){sideCur=cur;const c=$("sideList").querySelector("[aria-current]");if(c)$("sideList").scrollTop=c.offsetTop-$("sideList").offsetTop-120}}
+$("sideF").oninput=sideRefresh;wide.addEventListener("change",sideRefresh);
+$("openSurah").onclick=()=>{if(!CH.length)return;$("sFilter").value="";listSurahs();open("dSurah");const c=$("sList").querySelector("[aria-current]");if(c)c.scrollIntoView({block:"center",behavior:"instant"})};
+$("sFilter").oninput=listSurahs;
+document.addEventListener("click",e=>{const b=e.target.closest("button[data-k]");if(b)goto(b.dataset.k)});
+
+/* ---------- search ---------- */
+function norm(s){return String(s).normalize("NFD").replace(/[\u0300-\u036f\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u0640\u200b-\u200f]/g,"").replace(/[ʿʾʻʼ’‘'`]/g,"").replace(/ٱ/g,"ا").replace(/[ىیے]/g,"ي").replace(/ک/g,"ك").replace(/[ہھةۃە]/g,"ه").toLowerCase()}
+let IDX=null,idxP=null,idxId="",scope="all",shown=30,qt;
+async function index(){const id=S.ur+"_"+S.en;if(IDX&&idxId===id)return IDX;
+ const [a,u,e,q]=await Promise.all([getArabic(),getAll(S.ur),getAll(S.en),getQ()]);
+ const X=Object.keys(a).map(k=>({k,ar:a[k],q:q[k],ur:u[k]||"",en:e[k]||"",nar:norm(a[k]),nur:norm(u[k]||""),nen:norm(e[k]||"")}));if(id===S.ur+"_"+S.en){IDX=X;idxId=id}return X}
+/* one shared download however many searches ask for it; starts again if the translations change meanwhile */
+async function getIndex(){for(;;){const id=S.ur+"_"+S.en;if(!idxP||idxP.id!==id){idxP=index();idxP.id=id}const job=idxP;job.catch(()=>{});let I;try{if(!CH.length)CH=await getChapters();I=await job}catch(e){if(id===S.ur+"_"+S.en)throw e;continue}finally{if(idxP===job)idxP=null}if(id===S.ur+"_"+S.en)return I}}
+const hl=(t,terms)=>t.split(/(\s+)/).map(w=>{const n=norm(w);return n.trim()&&terms.some(x=>n.includes(x))?`<mark>${esc(w)}</mark>`:esc(w)}).join("");
+/* results show the verified mushaf spelling; the simple spelling is only used to find matches */
+function hlq(v,terms){const q=v.q.replace(/([\u06de])\s+/g,"$1\u00a0").split(/ +/),a=v.ar.split(/\s+/).filter(x=>/[\u0621-\u064a\u0671]/.test(x)),same=q.length===a.length;return q.map((w,i)=>{const n=same?norm(a[i]):norm(w);return terms.some(x=>n.includes(x))?`<mark>${esc(w)}</mark>`:esc(w)}).join(" ")}
+async function search(){
+ $("clr").hidden=!$("q").value.trim();
+ if(mode==="ask")return ask();
+ const raw=$("q").value.trim(),out=$("qOut");if(!raw){out.innerHTML='<p class="note">Try "patience", "صبر", "رحمن" or a reference such as 2:255. The first search downloads the whole text once; after that it is instant.</p>';return}
+ const ref=refOf(raw);if(ref){out.innerHTML=`<button class="btn main" data-k="${ref}">Go to ${ref}</button>`;return}
+ if(!IDX||idxId!==S.ur+"_"+S.en)out.innerHTML='<p class="note">Preparing search…</p>';
+ let I;try{I=await getIndex()}catch(e){if($("q").value.trim()===raw)fail(out,search,e);return}if($("q").value.trim()!==raw||mode!=="word")return;
+ const ph=norm(raw).replace(/\s+/g," "),terms=ph.split(" ").filter(Boolean);if(!terms.length){out.innerHTML="";return}
+ const fs=scope==="all"?["nar","nur","nen"]:["n"+scope],R=[];
+ for(const v of I){let best=0;for(const f of fs){const t=v[f];if(!terms.every(x=>t.includes(x)))continue;let sc=1;if(t.includes(ph))sc+=2;const ws=t.split(/[^\p{L}\p{N}]+/u);sc+=terms.filter(x=>ws.includes(x)).length/terms.length*3;best=Math.max(best,sc)}if(best)R.push([best,v])}
+ R.sort((a,b)=>b[0]-a[0]);
+ out.innerHTML=`<p class="note">${R.length.toLocaleString()} ayah${R.length===1?"":"s"} found</p>`+(R.length<5||raw.split(/\s+/).length>3?`<p><button class="btn" data-ask>Search this as a topic instead</button></p>`:"")+(R.length?"":(()=>{const f=parseQ(raw,lexicon(I),MOD).fixed;return f.length?`<p>Did you mean <button class="btn" data-w="${esc(f[0][1])}">${esc(f[0][1])}</button></p>`:""})())+R.slice(0,shown).map(([,v])=>`<button class="res" data-k="${v.k}"><b>${esc(CH[v.k.split(":")[0]-1].n)} ${v.k}</b><span class="ar" style="display:block" lang="ar">${hlq(v,terms)}</span><span class="ur" style="display:block" lang="ur">${hl(v.ur,terms)}</span><span class="en" style="display:block">${hl(v.en,terms)}</span></button>`).join("")+(R.length>shown?'<button class="btn main" id="more">Show more</button>':"");
+ if($("more"))$("more").onclick=()=>{shown+=50;search()};
+}
+$("q").onkeydown=e=>{if(e.key==="Enter"){clearTimeout(qt);search();if(phone)$("q").blur()}};
+$("q").oninput=()=>{voiceStop();$("clr").hidden=!$("q").value.trim();shown=30;askN=10;clearTimeout(qt);qt=setTimeout(search,220)};
+$("scopes").onclick=e=>{const b=e.target.closest("[data-s]");if(!b)return;scope=b.dataset.s;shown=30;$("scopes").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));search()};
+
+/* ---------- ask by topic: word ranking plus an optional on-device meaning model ---------- */
+/* topic | key ayahs chosen for this app | words the translations use | what people type. Results are always the ayahs themselves. */
+const TOPICS=`patience|2:153 2:155 3:200 39:10 16:127 103:3|patience patient steadfast|patience,patient,being patient,sabr,sabar,صبر
+kindness to parents|17:23 17:24 31:14 46:15 4:36 29:8 2:83|parents parent mother father|kindness to parents,parents,parent,mother,father,walidain,waldain,maa baap,والدین,ماں باپ,ماں,باپ
+orphans|4:10 93:9 2:220 4:2 107:2 17:34|orphan|orphan,orphans,yateem,yatim,یتیم,یتیموں
+prayer|2:238 29:45 20:14 4:103 23:2 11:114 2:43|prayer prostrate bow|prayer,prayers,praying,salah,salat,namaz,نماز,صلاة,الصلاة
+charity and zakah|2:261 2:267 2:271 9:60 3:92 57:7 2:274|charity zakah spend needy|charity,zakat,zakah,sadaqah,sadqa,khairat,donate,donation,giving to the poor,زکوة,زکات,صدقہ,خیرات,صدقة
+fasting in Ramadan|2:183 2:184 2:185 2:187|fasting fast ramadan|fasting,ramadan,ramadhan,ramzan,roza,sawm,روزہ,روزے,رمضان,صيام
+hajj|3:97 2:196 2:197 22:27|hajj umrah pilgrimage|hajj,haj,umrah,umra,pilgrimage,حج,عمرہ
+interest and usury|2:275 2:276 2:278 3:130 30:39|usury interest|usury,interest,bank interest,riba,sood,sud,سود,ربا,الربا
+honest trade|4:29 83:1 83:2 83:3 17:35 26:181 26:182 55:9 6:152 24:37|trade measure weigh weight balance business|business,trade,trading,commerce,cheating,fraud,tijarat,karobar,تجارت,کاروبار,دھوکہ
+honesty and truth|9:119 33:70 5:119 33:35 2:42|truthful truth honest|honesty,honest,truthful,truthfulness,telling the truth,sach,sachai,سچ,سچائی,صدق
+lying|16:105 22:30 45:7|liar falsehood lie|lying,liar,liars,jhoot,جھوٹ,كذب
+trusts and promises|4:58 23:8 17:34 5:1 8:27 16:91|trust covenant fulfill|trustworthy,trusts,amanah,amanat,promise,promises,keeping promises,contract,contracts,امانت,وعدہ,عہد
+bribery|2:188 5:42|bribery unlawful unjustly|bribe,bribes,bribery,rishwat,رشوت
+justice|4:135 5:8 16:90 4:58 49:9 57:25|justice just|justice,fairness,fair,adl,insaf,انصاف,عدل
+giving testimony|2:283 4:135 5:8 25:72 24:4|testimony witness|testimony,witness,witnesses,gawahi,گواہی
+oppression|42:42 14:42 4:148 42:39 11:113|oppression wrongdoer unjust tyranny|oppression,oppressor,injustice,zulm,ظلم
+forgiving others|24:22 3:134 42:40 7:199 64:14 41:34|pardon overlook forgive|forgiving others,forgive others,forgiving people,forgiving,pardon,maafi,معافی
+Allah's forgiveness and repentance|39:53 4:110 66:8 3:135 25:70 11:90 4:17|repent repentance forgiveness|forgiveness,forgive,repent,repentance,sins,tawbah,tauba,taubah,maghfirat,مغفرت,بخشش,توبہ,توبة
+Allah's mercy|39:53 7:156 6:54 21:107 12:87 15:56|mercy merciful|mercy,rahmah,rahmat,رحمت,رحمة
+hope|39:53 12:87 94:5 94:6 15:56 65:3|despair mercy relief|hopeless,hopelessness,despair,hope,losing hope,mayoosi,umeed,مایوسی,امید
+hardship and ease|94:5 94:6 2:286 65:7 2:155 2:214 21:83|hardship ease relief burden|hardship,hard times,difficult times,difficulty,difficulties,struggle,struggling,mushkil,مشکل,پریشانی
+worry and comfort of the heart|13:28 94:5 94:6 2:286 9:40 3:139 65:3 41:30|grieve hearts assured tranquility|anxiety,anxious,worry,worried,stress,sadness,sad,depression,depressed,grief,fear and worry,gham,غم,خوف
+despair and hope|39:53 12:87 94:5 94:6 2:286 4:29|despair mercy relief|suicide,suicidal,khudkushi,خودکشی,انتحار
+feeling alone|2:186 50:16 93:3 57:4 9:40 20:46|near closer forsaken|lonely,loneliness,alone,feeling alone,tanhai,تنہائی
+gratitude|14:7 2:152 31:12 16:78 27:40 16:18|grateful gratitude favor|gratitude,grateful,thankful,thankfulness,shukr,shukar,شکر,شكر
+relying on Allah|65:3 3:159 8:2 9:51 3:173 14:12|rely reliance disposer|tawakkul,tawakul,trust in god,trust in allah,trusting allah,relying on allah,reliance,توکل,توكل
+controlling anger|3:134 42:37 7:199 41:34|anger angry restrain|anger,angry,temper,gussa,ghussa,غصہ
+arrogance|31:18 17:37 16:23 7:13 28:83|arrogant arrogance boastful|arrogance,arrogant,pride,proud,takabbur,ghuroor,تکبر,غرور
+envy|113:5 4:32 4:54 2:109|envy envied|envy,jealousy,jealous,hasad,حسد
+humility|25:63 31:19 17:37 23:2 7:55 26:215|humble humility humbly|humility,humble,humbleness,عاجزی
+self-control|79:40 79:41 12:53 91:9 25:43 24:33|inclination desire soul|self control,desires,temptation,temptations,nafs,نفس
+sincerity and showing off|98:5 39:2 2:265 76:9 107:6|sincere sincerely|sincerity,intention,intentions,showing off,ikhlas,riya,اخلاص,ریا,نیت
+backbiting|49:12 104:1 24:19 49:6 68:11|backbite gossip slander spy|backbiting,backbite,gossip,gossiping,slander,rumours,rumors,gheebat,ghibah,ghebat,غیبت,غيبة
+mocking others|49:11 104:1 6:108 83:29|ridicule mock insult|mocking,bullying,bully,insulting,name calling,مذاق
+good speech and manners|17:53 2:83 33:70 41:33 31:19 14:24|speech word speak|speech,tongue,good words,manners,good manners,character,akhlaq,adab,اخلاق,آداب
+doing good|16:90 2:195 55:60 99:7 28:77 41:34|good righteous|doing good,good deeds,being kind,kindness to others,ihsan,neki,~kindness,~kind,نیکی,احسان
+marriage|30:21 4:1 24:32 4:3 25:74 16:72|marry marriage mates|marriage,marry,spouse,nikah,shadi,shaadi,نکاح,شادی
+husband and wife|4:19 30:21 2:187 2:228 4:34 4:35 4:128|husband wives wife|husband,wife,wives,husbands,shohar,biwi,بیوی,شوہر
+divorce|2:229 65:1 2:231 65:2 2:228 2:241 4:35 65:6|divorce divorced waiting|divorce,talaq,طلاق
+inheritance|4:7 4:11 4:12 4:176 2:180|inheritance inherit bequest share|inheritance,inherit,wirasat,mirath,wasiyyah,وراثت,میراث
+children|18:46 64:15 25:74 17:31 66:6 31:17 8:28|children offspring|children,child,kids,son,sons,daughter,daughters,raising children,aulad,اولاد,بچے
+women|33:35 4:124 16:97 9:71 4:7 4:19 3:195 4:32|women woman female|women,woman,rights of women,aurat,عورت,عورتوں,خواتین
+family ties|4:1 4:36 16:90 17:26 47:22 13:21|relatives relationship kinship|relatives,family,family ties,kinship,rishtedar,رشتہ دار,رشتے
+neighbours|4:36|neighbor|neighbour,neighbours,neighbor,neighbors,parosi,hamsaya,پڑوسی,ہمسایہ
+modesty and hijab|24:30 24:31 33:59 7:26 33:53 24:60|garments chastity adornment gaze|hijab,veil,modesty,modest,dress,covering,haya,purdah,parda,پردہ,حجاب,حیا
+adultery|17:32 24:2 24:30 25:68|unlawful intercourse chastity|adultery,zina,fornication,chastity,زنا
+alcohol and gambling|5:90 5:91 2:219 4:43|intoxicants wine gambling|alcohol,wine,drinking,drugs,intoxicants,gambling,gamble,sharab,jua,شراب,جوا
+lawful and unlawful food|2:173 5:3 2:168 5:88 6:145 16:114 2:172|swine lawful food carrion eat|pork,pig,halal,haram food,halal food,food,khinzir,سور,حلال,حرام
+wasting|7:31 17:26 17:27 25:67 6:141|excess wasteful spend|waste,wasting,extravagance,overspending,israf,fuzool kharchi,اسراف,فضول خرچی
+knowledge|20:114 39:9 58:11 96:1 35:28 2:269 16:43|knowledge learned know|knowledge,education,learning,study,ilm,علم,تعلیم
+reflecting on Allah's signs|3:190 3:191 47:24 38:29 30:8 45:13|reflect ponder signs understanding|reflection,thinking,contemplation,pondering,ghaur,tafakkur,غور,فکر
+the creation of the universe|21:30 51:47 36:40 36:38 41:11 67:3 2:164|heavens earth created orbit|creation,universe,space,stars,sky,sun and moon,science,kainat,کائنات,تخلیق
+how humans are created|23:12 23:13 23:14 22:5 96:2 39:6 76:2|clinging clot womb sperm embryo|embryo,birth,pregnancy,womb,creation of man,human creation,تخلیق انسان
+rain and water|21:30 25:48 16:65 50:9 24:43 23:18|rain water sky|water,rain,barish,پانی,بارش
+death|3:185 21:35 29:57 62:8 39:42 4:78 63:10|death die taste|death,dying,dead,maut,mout,موت
+life after death|22:7 36:78 36:79 75:3 75:4 23:15 23:16 21:104 50:11|resurrection resurrected raised|afterlife,life after death,hereafter,akhirah,akhirat,resurrection,qiyamah,qayamat,judgement day,judgment day,day of judgment,day of judgement,مرنے کے بعد,موت کے بعد,قیامت,آخرت
+paradise|47:15 3:133 32:17 9:72 55:46 76:12 18:107|paradise gardens rivers|paradise,heaven,jannah,jannat,جنت
+hell|4:56 66:6 39:71 67:6 78:21 2:24|hell hellfire fire|hell,hellfire,jahannam,jahanum,جہنم,دوزخ
+angels|35:1 66:6 13:11 82:10 2:285 50:17 50:18|angel angels|angels,angel,farishte,فرشتے,ملائكة
+Satan|35:6 7:27 114:4 2:168 14:22 7:200|satan iblees enemy|satan,devil,shaytan,shaitan,iblis,شیطان,ابلیس
+jinn|72:1 51:56 55:15 15:27 46:29|jinn|jinn,jinns,djinn,جن,جنات
+magic|2:102 113:4 20:69 10:81|magic magician|magic,black magic,sorcery,jadoo,jadu,sihr,جادو,سحر
+associating partners with Allah|4:48 31:13 4:116 22:31 39:65 6:151|associate partners idols|shirk,idolatry,idol,idols,polytheism,شرک
+the oneness of Allah|112:1 112:2 112:3 112:4 2:255 2:163 59:22 21:22|one deity eternal|god,tawhid,tauheed,oneness,allah is one,who is allah,توحید
+hypocrisy|63:1 4:145 2:8 4:142 2:14 9:67|hypocrites hypocrite|hypocrisy,hypocrite,hypocrites,munafiq,nifaq,منافق,نفاق
+dua|2:186 40:60 7:55 27:62 25:77 3:8 2:201|supplication call invoke respond|dua,duas,supplication,supplicate,asking allah,دعا,دعاء
+remembering Allah|33:41 13:28 2:152 63:9 3:191 29:45|remembrance remember|remembrance,dhikr,zikr,zikar,ذکر,ذكر
+reciting the Quran|73:4 35:29 7:204 16:98 17:78 2:121|recite recitation quran|reading quran,reading the quran,reciting quran,reciting the quran,quran recitation,recitation,tilawat,تلاوت
+the Night of Decree|97:1 97:2 97:3 44:3|night decree blessed|laylatul qadr,lailatul qadr,night of power,night of decree,shab e qadr,شب قدر,لیلة القدر
+Friday prayer|62:9 62:10 62:11|friday prayer|friday,friday prayer,jummah,jumma,jumuah,جمعہ
+cleanliness and wudu|5:6 4:43 2:222 9:108 74:4|purify wash clean|cleanliness,wudu,wuzu,ablution,ghusl,hygiene,taharat,وضو,غسل,طہارت,صفائی
+guidance|2:2 1:6 17:9 28:56 6:125 29:69|guidance guide straight path|guidance,hidayah,hidayat,ہدایت
+taqwa|49:13 3:102 2:197 65:2 59:18 2:177 8:29|righteousness righteous fear|taqwa,piety,pious,god consciousness,righteousness,تقوی,پرہیزگاری
+unity and brotherhood|49:10 3:103 49:9 8:46 6:159|brothers settlement divided|brotherhood,unity,reconciliation,making peace,ittehad,اتحاد,بھائی چارہ
+peace|8:61 49:9 49:10 25:63 4:128|peace settlement|peace,sulh,aman,صلح,امن
+equality of peoples|49:13 30:22 4:1|peoples tribes colors languages|racism,race,equality,diversity,nasal,نسل,مساوات
+fighting and war|2:190 2:191 2:192 2:193 22:39 2:216 4:75 8:61 9:5 9:6 60:8|fight fought fighting transgress|war,fighting,jihad,battle,جہاد,جنگ
+taking life|5:32 17:33 4:93 6:151 25:68|kill killed murder|murder,killing,kill,qatl,قتل
+freedom of belief|2:256 10:99 18:29 109:6 88:21 6:108|compulsion believe disbelieve|freedom of religion,freedom of belief,compulsion,force religion,دین میں جبر
+people of other faiths|3:64 29:46 2:62 5:82 5:48 60:8|scripture christians jews|other religions,christians,jews,people of the book,non muslims,ahl e kitab,اہل کتاب
+Jesus|3:45 19:30 3:59 4:171 4:157 5:75 61:6|jesus messiah|jesus,isa,eesa,عیسی
+Mary|3:42 19:16 19:20 66:12 3:37|mary|mary,maryam,mariam,مریم
+Moses|20:9 28:7 7:104 26:63 28:30 20:25|moses pharaoh|moses,musa,pharaoh,firaun,موسی,فرعون
+Abraham|2:124 14:37 21:69 37:102 16:120 2:127|abraham|abraham,ibrahim,ibraheem,ابراہیم,إبراهيم
+Joseph|12:4 12:7 12:21 12:87 12:90 12:92 12:100|joseph|joseph,yusuf,yousuf,یوسف,يوسف
+Noah|71:1 11:37 11:40 11:42 29:14 23:27|noah ship flood|noah,nuh,nooh,نوح
+Adam|2:30 2:31 7:11 20:115 15:28 2:37|adam|adam,آدم
+the Prophet Muhammad|33:21 33:40 21:107 48:29 68:4 3:144 33:56|messenger prophet muhammad|muhammad,prophet muhammad,mohammed,rasool,rasulullah,محمد,رسول
+healing and illness|26:80 17:82 10:57 16:69 41:44 6:17|healing cures ill|healing,illness,sick,sickness,disease,health,cure,shifa,bimari,شفا,بیماری
+debt|2:282 2:280 2:283|debt loan postponement|debt,debts,loan,loans,borrowing,lending,qarz,قرض
+provision|11:6 65:3 51:58 29:60 17:31 34:39|provision provide|provision,rizq,rozi,poverty,poor,رزق,غربت
+wealth|104:2 9:34 63:9 18:46 59:7 64:15|wealth gold silver|wealth,money,rich,greed,paisa,مال,دولت,لالچ
+being tested|2:155 29:2 67:2 21:35 2:214 3:186|test tested trial|test,trial,trials,being tested,calamity,azmaish,آزمائش,مصیبت
+work and effort|53:39 94:7 9:105 13:11 29:69|strive effort deeds|effort,hard work,work,laziness,lazy,mehnat,محنت
+theft|5:38 5:39 60:12|thief steal|theft,stealing,thief,chori,چوری
+caring for the earth|30:41 7:56 2:205 6:141 55:7 55:8|corruption earth land balance|environment,pollution,climate,nature,fasad,فساد
+animals|6:38 16:5 16:68 24:41 67:19|creature birds livestock bee|animals,animal,birds,janwar,جانور,پرندے
+sleep|78:9 25:47 30:23 39:42 2:255|sleep night rest|sleep,sleeping,neend,نیند
+time|103:1 103:2 103:3 10:5 17:12|time years|time,waqt,وقت
+greetings and visiting|4:86 24:27 24:61 6:54|greeting greet peace enter houses|greeting,greetings,salam,visiting,سلام
+consultation|42:38 3:159 2:233|consultation consult|consultation,shura,mashwara,مشورہ
+leadership|4:59 38:26 42:38 4:58|authority judge judgment|leaders,leader,leadership,government,rulers,authority,hukmran,حکمران
+old age|17:23 30:54 36:68 16:70 22:5|old age weakness|old age,elderly,ageing,aging,burhapa,بڑھاپا`;
+const T_=TOPICS.split("\n").map(l=>{const [name,refs,x,b]=l.split("|"),al=b.split(","),nz=s=>norm(s).replace(/[^\p{L}\p{N}]+/gu," ").trim();return{name,refs:refs.split(" "),x:x.split(" "),al:[...new Set([nz(name),...al.filter(s=>s[0]!=="~").map(nz)])],weak:al.filter(s=>s[0]==="~").map(s=>nz(s.slice(1)))}});
+/* longest phrases first, so "life after death" is not also read as "death" */
+const PHR=T_.flatMap(t=>t.al.map(a=>[a,t,0]).concat(t.weak.map(a=>[a,t,1]))).sort((a,b)=>b[0].split(" ").length-a[0].split(" ").length);
+const ST=s=>{let w=s;if(/[^a-z]/.test(w))return w.length>4?w.replace(/^ال/,""):w;if(w.length>4&&/ies$/.test(w))w=w.slice(0,-3)+"y";else if(w.length>3&&/[^s]s$/.test(w))w=w.slice(0,-1);if(w.length>5&&/ing$/.test(w))w=w.slice(0,-3);else if(w.length>4&&/ed$/.test(w))w=w.slice(0,-2);if(w.length>4&&/e$/.test(w))w=w.slice(0,-1);return w};
+const tk=s=>s.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+const STOP=new Set(tk(norm("a an the is are was were be been am do does did done has have had can could should would will shall may might must what whats which who whom whose when where why how in on at to of for from by with without into about regarding concerning towards toward against and or but if then than that this these those there it its i me my we our us you your he him his she her they them their not no any some all quran koran quranic islam islamic muslim muslims say says said saying tell tells talk talks speak speaks mention mentions mentioned teach teaches verse verses ayah ayahs ayat surah surahs give show find please people someone something allowed get got also very really feel feeling when dealing deal allah kya kia hai hain ke ki ka ko mein main se par kehta kehte bare baare quran ne aur yeh ye wo woh batao bataye")+" "+norm("قرآن قران مجید پاک کریم کیا کہتا کہتے ہے ہیں ہو کے کی کا کو میں سے پر نے اور یہ وہ بارے متعلق بتائیں بتاؤ بتاو آیت آیات سورہ سورت اللہ الله اسلام مسلمان کرو کریں کرنا کیسے کیوں کون کب کہاں جو تو بھی ہی حکم فرماتا فرماتے فرمایا فرمان بتاتا بتاتی ارشاد سوال مجھے ہمیں ہم میں ایک اس ان متعلقہ حوالے ماذا ما هل في من عن على يقول القرآن القران")));
+const FRAME=/^\s*(please\s+)?(can you\s+)?(tell me\s+|show me\s+|find\s+)?((what|where|how|which verses?|which ayahs?|does|do)\b.{0,24}?\b)?((the\s+)?(holy\s+)?(qur.?an|koran|allah|islam)\s+)(?:(says?|teach(es)?|tells?( us)?|talks?|speaks?|mentions?|guides?)\b\s*(about|on|regarding|concerning)?|(about|on|regarding|concerning)\b)\s*/i;
+let LEX=null,lexId="";
+function lexicon(I){const id=S.ur+"_"+S.en;if(LEX&&lexId===id)return LEX;
+ const mk=f=>{const P=new Map(),len=new Float32Array(I.length);let sum=0;I.forEach((v,i)=>{const c=new Map(),t=tk(f(v));sum+=len[i]=t.length;t.forEach(w=>{const s=ST(w);c.set(s,(c.get(s)||0)+1)});c.forEach((n,w)=>{let a=P.get(w);if(!a)P.set(w,a=[]);a.push(i,n)})});return{P,len,avg:sum/I.length}};
+ LEX={en:mk(v=>v.nen),ar:mk(v=>v.nur+" "+v.nar)};lexId=id;return LEX}
+/* spelling distance, counting swapped neighbours as one slip */
+function dist(a,b,max){if(Math.abs(a.length-b.length)>max)return 9;let p2=null,p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const c=[i];let lo=i;for(let j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(p2&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])c[j]=Math.min(c[j],p2[j-2]+1);lo=Math.min(lo,c[j])}if(lo>max)return 9;p2=p;p=c}return p[b.length]}
+function near(w,L){const max=w.length>7?2:1;let best=null,bd=max+1,bn=0;for(const [x,n] of L){if(x[0]!==w[0]||x.length<4)continue;const d=dist(w,x,max);if(d<bd||(d===bd&&d<=max&&n>bn)){best=x;bd=d;bn=n}}return bd<=max?best:null}
+let ALIAS=null;
+function parseQ(raw,L,M){ALIAS=ALIAS||PHR.filter(p=>!p[0].includes(" ")).map(p=>[p[0],1]);
+ const ara=/[\u0600-\u06ff]/.test(raw),X=ara?L.ar:L.en,topic=raw.replace(/((?:اللہ|الله)\s+)?ک[اے]\s+ذکر/g,(m,a)=>a?m:" ").replace(FRAME,"").replace(/[?؟!.]+\s*$/,"").trim()||raw;
+ const all=tk(norm(topic));let ws=all.filter(w=>!STOP.has(w));if(!ws.length)ws=all;const known=new Set(PHR.flatMap(p=>p[0].split(" "))),fixed=[];
+ ws=[...new Set(ws)].map(w=>{if(w.length<4||X.P.has(ST(w))||known.has(w)||(M&&M.map.has(w)))return w;
+  const f=near(w,ALIAS)||near(w,[...X.P].map(([k,p])=>[k,p.length]));if(f){fixed.push([w,f]);return f}return w});
+ const line0=" "+all.map(w=>(fixed.find(f=>f[0]===w)||[0,w])[1]).join(" ")+" ",hit=[],weak=[];let line=line0;
+ for(const [a,t,wk] of PHR){const p=" "+a+" ";if(line.includes(p)){(wk?weak:hit).push([line0.indexOf(p),t]);line=line.replace(p," | ")}}
+ return{ara,topic,ws,tp:[...new Set((hit.length?hit:weak).sort((a,b)=>a[0]-b[0]).map(x=>x[1]))].slice(0,3),fixed}}
+/* each group counts its best word, the first listed counting most, so an ayah can't climb by listing several words for the same thing */
+function bm(X,groups,N){const sc=new Float32Array(N),hit=new Uint8Array(N);for(const g of groups){const top=new Float32Array(N);for(const [n,t] of g.t.entries()){const p=X.P.get(t);if(!p)continue;const df=p.length/2,idf=Math.log(1+(N-df+.5)/(df+.5));for(let j=0;j<p.length;j+=2){const i=p[j],f=p[j+1],s=idf*f*2.2/(f+1.2*(.5+.5*X.len[i]/X.avg))*(g.own?1:Math.max(.5,1-.14*n));if(s>top[i])top[i]=s;if(g.own)hit[i]++}}for(let i=0;i<N;i++)sc[i]+=top[i]*g.w}return{sc,hit}}
+/* meaning model: Model2Vec potion-base-8M (MIT), fixed version, checked on arrival, stored small */
+const MV="https://huggingface.co/minishlab/potion-base-8M/resolve/bf8b056651a2c21b8d2565580b8569da283cab23/",MVS=[["SHA-256","f65d0f325faadc1e121c319e2faa41170d3fa07d8c89abd48ca5358d9a223de2"],["SHA-1","3e511f68ccf95c33b9ffd214a94c6d25bdb3034f"]],DIM=256;
+let MOD=null,modP=null,VEC=null,vecId="",modBusy=false;
+const hex=async(a,b)=>[...new Uint8Array(await crypto.subtle.digest(a,b))].map(x=>x.toString(16).padStart(2,"0")).join("");
+const b64of=u=>new Promise((r,j)=>{const f=new FileReader();f.onload=()=>r(f.result.slice(f.result.indexOf(",")+1));f.onerror=j;f.readAsDataURL(new Blob([u]))});
+const ofB64=async s=>(await fetch("data:application/octet-stream;base64,"+s)).arrayBuffer();
+async function model(){if(MOD)return MOD;if(!modP)modP=(async()=>{let m=null;if(PK.m2v){const o=await packed("m2v");m={v:o.v,q:new Int8Array(await ofB64(o.q)),s:new Float32Array(await ofB64(o.s))}}else m=await cget("M2V");
+  if(!m||!Array.isArray(m.v)||!m.q||!m.s||m.q.length!==m.v.length*DIM||m.s.length!==m.v.length)return null;MOD={...m,map:new Map(m.v.map((w,i)=>[w,i]))};return MOD})().catch(()=>null).finally(()=>{modP=null});return modP}
+async function getModel(prog){const dl=async(f,tot,a,b)=>{const r=await fetch(MV+f);if(!r.ok)throw new Error("HTTP "+r.status);const rd=r.body.getReader(),L=[];let n=0;for(;;){const {done,value}=await rd.read();if(done)break;L.push(value);n+=value.length;prog(a+(b-a)*Math.min(1,n/tot))}return new Blob(L).arrayBuffer()};
+ const tj=await dl("tokenizer.json",683666,0,.03),mb=await dl("model.safetensors",30236760,.03,1);
+ if(!(globalThis.crypto&&crypto.subtle))throw new Error("nohash");{const h=new TextEncoder().encode("blob "+tj.byteLength+"\0");if(await hex(MVS[1][0],await new Blob([h,tj]).arrayBuffer())!==MVS[1][1]||await hex(MVS[0][0],mb)!==MVS[0][1])throw new Error("changed")}
+ const v=[];Object.entries(JSON.parse(new TextDecoder().decode(tj)).model.vocab).forEach(([w,i])=>v[i]=w);
+ const hl=Number(new DataView(mb).getBigUint64(0,true)),T=JSON.parse(new TextDecoder().decode(new Uint8Array(mb,8,hl))).embeddings;if(!T||T.dtype!=="F32"||T.shape[1]!==DIM||T.shape[0]!==v.length)throw new Error("changed");
+ const F=new Float32Array(mb.slice(8+hl+T.data_offsets[0],8+hl+T.data_offsets[1])),q=new Int8Array(F.length),s=new Float32Array(v.length);
+ for(let i=0;i<v.length;i++){let m=0;for(let d=0;d<DIM;d++)m=Math.max(m,Math.abs(F[i*DIM+d]));s[i]=m/127||1e-9;for(let d=0;d<DIM;d++)q[i*DIM+d]=Math.round(F[i*DIM+d]/s[i])}
+ const ok=await cput("M2V",{v,q,s});if(ok&&navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});return ok}
+/* the model's own word splitting: lower case, no accents, punctuation apart, longest known piece first */
+function pieces(M,t){const o=[];for(const w of t.toLowerCase().normalize("NFD").replace(/\p{Mn}/gu,"").replace(/[ʿʾʻʼ]/g,"").replace(/([\p{P}$+<=>^`|~])/gu," $1 ").split(/\s+/)){if(!w||w.length>100)continue;const L=[];let a=0;while(a<w.length){let b=w.length,id;for(;b>a;b--){id=M.map.get((a?"##":"")+w.slice(a,b));if(id!==undefined)break}if(b===a){L.length=0;break}L.push(id);a=b}o.push(...L)}return o}
+function embed(M,t,out,at){let n=0;for(const i of pieces(M,t)){const s=M.s[i],b=i*DIM;for(let d=0;d<DIM;d++)out[at+d]+=M.q[b+d]*s}for(let d=0;d<DIM;d++)n+=out[at+d]**2;n=Math.sqrt(n);if(n)for(let d=0;d<DIM;d++)out[at+d]/=n;return n>0}
+async function vectors(M,I){const id=""+S.en;if(VEC&&vecId===id)return VEC;const V=new Float32Array(I.length*DIM);for(let i=0;i<I.length;i++){embed(M,I[i].en,V,i*DIM);if(i%600===599)await new Promise(r=>setTimeout(r))}VEC=V;vecId=id;return V}
+/* returns key ayahs for the topic, then everything else ranked by words and by meaning */
+async function rank(raw,I){const L=lexicon(I),M=await model(),Q=parseQ(raw,L,M),N=I.length,own=[...new Set(Q.ws.map(ST))],E=Q.tp.map(t=>({t:[...new Set(t.x.map(ST))],w:.7}));
+ const O=own.map(t=>({t:[t],w:1,own:1}));let A;if(Q.ara){A=bm(L.ar,O,N);const B=bm(L.en,E,N);for(let i=0;i<N;i++)A.sc[i]+=B.sc[i]}else A=bm(L.en,O.concat(E),N);
+ const k=own.length,full=i=>Math.min(1,.3+L.en.len[i]/18);for(let i=0;i<N;i++)if(A.sc[i])A.sc[i]*=full(i)*(k>1?.5+.5*A.hit[i]/k:1);
+ const R=new Float32Array(N),add=s=>{const o=[];for(let i=0;i<N;i++)if(s[i]>0)o.push(i);o.sort((a,b)=>s[b]-s[a]||a-b);o.slice(0,300).forEach((i,r)=>R[i]+=1/(15+r))};add(A.sc);
+ const names=Q.tp.map(t=>t.name).join(" and "),fixT=Q.topic.split(/\s+/).map(w=>(Q.fixed.find(f=>f[0]===norm(w))||[0,w])[1]).join(" "),ask=Q.ara?names:names&&norm(names)!==norm(fixT)?fixT+", "+names:fixT;
+ if(M&&ask){const q=new Float32Array(DIM);if(embed(M,ask,q,0)){const V=await vectors(M,I),c=new Float32Array(N),z=new Float32Array(N);for(let i=0;i<N;i++){let s=0;for(let d=0,b=i*DIM;d<DIM;d++)s+=q[d]*V[b+d];c[i]=s}
+  const su=i=>I[i]&&I[i].k.split(":")[0];for(let i=0;i<N;i++)z[i]=(c[i]+.12*((su(i-1)===su(i)?c[i-1]:0)+(su(i+1)===su(i)?c[i+1]:0)))*full(i);add(z)}}
+ const at=L.at||(L.at=new Map(I.map((v,i)=>[v.k,i]))),pts=new Map();Q.tp.forEach(t=>t.refs.forEach((r,j)=>{const i=at.get(r);if(i===undefined)return;const p=pts.get(i)||[0,j];pts.set(i,[p[0]+1,Math.min(p[1],j)])}));
+ const key=[...pts].sort((a,b)=>b[1][0]-a[1][0]||a[1][1]-b[1][1]).slice(0,12).map(x=>x[0]),ks=new Set(key);
+ const o=[];for(let i=0;i<N;i++)if(R[i]&&!ks.has(i))o.push(i);o.sort((a,b)=>R[b]-R[a]||a-b);return{Q,own,ext:E.flatMap(g=>g.t),ask,key,direct:key.length>0||A.hit.some(x=>x),order:o.slice(0,80)}}
+/* optional second reader (Transformers.js): reads the question and each ayah together and re-orders the closest ones */
+const TFJS="https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js",CEID="Xenova/ms-marco-MiniLM-L-6-v2",CEREV="a09144355adeed5f58c8ed011d209bf8ee5a1fec";
+let CE=null,ceP=null,ceBusy=false,ceBlk="";const ceSeen=new Map(),ceCan=()=>location.protocol.startsWith("http");
+function reader(prog){if(CE)return Promise.resolve(CE);if(!ceP)ceP=(async()=>{const T=await import(TFJS),o={revision:CEREV,progress_callback:p=>{if(prog&&p&&p.status==="progress"&&/onnx$/.test(p.file||""))prog(Math.min(1,(p.loaded||0)/(p.total||23143499)))}};
+  const tok=await T.AutoTokenizer.from_pretrained(CEID,o),m=await T.AutoModelForSequenceClassification.from_pretrained(CEID,{...o,dtype:"q8"});CE={tok,m};return CE})().finally(()=>{ceP=null});return ceP}
+async function reread(r,I,alive){const id=S.en+"|"+r.ask;const sc=ceSeen.get(id)||new Map(),L=r.order.slice(0,24),need=L.filter(i=>!sc.has(i));
+ if(need.length){const {tok,m}=await reader(),got=new Map(),q="What does the Quran say about "+r.ask+"?";for(let b=0;b<need.length;b+=4){if(!alive())return null;const part=need.slice(b,b+4),{logits}=await m(tok(part.map(()=>q),{text_pair:part.map(i=>I[i].en),padding:true,truncation:true}));part.forEach((i,j)=>got.set(i,Number(logits.data[j])));await new Promise(x=>setTimeout(x))}
+  if([...got.values()].some(x=>!Number.isFinite(x)))throw new Error("scores");got.forEach((x,i)=>sc.set(i,x));ceSeen.set(id,sc)}
+ const by=L.filter(i=>sc.has(i)).sort((a,b)=>sc.get(b)-sc.get(a)),w=new Map();L.forEach((i,n)=>w.set(i,1/(15+n)));by.forEach((i,n)=>w.set(i,w.get(i)+2/(15+n)));
+ return{...r,order:[...L].sort((a,b)=>w.get(b)-w.get(a)).concat(r.order.slice(24))}}
+/* neighbouring ayahs are shown together, in mushaf order */
+function passages(o,I){const P=[];for(const i of o){const s=I[i].k.split(":")[0],p=P.find(p=>p.s===s&&p.b-p.a<4&&(i===p.a-1||i===p.b+1));if(p){p.a=Math.min(p.a,i);p.b=Math.max(p.b,i)}else P.push({s,a:i,b:i})}return P}
+const hls=(t,set)=>t.split(/(\s+)/).map(w=>tk(norm(w)).some(x=>set.has(ST(x)))?`<mark>${esc(w)}</mark>`:esc(w)).join("");
+const EXQ=["patience in hard times","kindness to parents","honesty in business","forgiving others","anxiety and worry","life after death","controlling anger","gratitude","والدین کے حقوق","صبر"];
+const CRISIS=/suicid|kill(ing)? (myself|yourself)|end(ing)? my life|want to die|self.?harm|khud ?kushi|خودکشی|انتحار/i;
+let askN=10,mode="ask",askT=0;
+function setMode(m){mode=m;$("modes").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.m===m));$("scopes").hidden=m==="ask";$("q").placeholder=m==="ask"?"What does the Quran say about…":"Arabic, Urdu or English";$("q").setAttribute("aria-label",m==="ask"?"Ask about a topic":"Search words");shown=30;askN=10;search()}
+const upBox=()=>!MOD?`<div class="grp" id="mvBox"><h3>Find by meaning too</h3><p class="note">Finds ayahs about your topic even when they use different words. Downloads about 30 MB once, then works without internet. Your questions stay on this device.</p><button class="btn main" id="mvGet">Turn on meaning search</button><progress id="mvPr" max="1" value="0" hidden></progress><p class="note" id="mvMsg" role="status"></p></div>`
+ :"";
+function wireUp(){const b=$("mvGet");
+ if(b){const on=()=>{const x=$("mvGet");if(x)x.disabled=modBusy;if($("mvPr"))$("mvPr").hidden=!modBusy};on();b.onclick=async()=>{if(modBusy)return;modBusy=true;on();const say=t=>{if($("mvMsg"))$("mvMsg").textContent=t};say("Downloading…");
+  try{const kept=await getModel(p=>{if($("mvPr"))$("mvPr").value=p;say(p<1?`Downloading ${Math.round(p*100)}%`:"Checking the download…")});modBusy=false;if(!await model())throw new Error("store");toast(kept?"Meaning search is on":"Meaning search is on until you close the app. Storage is full or blocked.");if(mode==="ask"&&view==="search")search()}
+  catch(e){modBusy=false;on();say(e.message==="nohash"?"This browser can't check the download, so it was not used. Please open the app in an up-to-date Chrome.":e.message==="changed"?"The download did not match the expected copy, so it was not used. Please try again.":"The download stopped. Check your internet connection and try again.")}}}}
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+async function ask(){const my=++askT,raw=$("q").value.trim(),out=$("qOut"),here=()=>my===askT&&mode==="ask"&&$("q").value.trim()===raw;
+ const chips=(L,f=x=>x)=>`<div class="acts">${L.map(x=>`<button class="btn" data-ex="${esc(x)}">${esc(f(x))}</button>`).join("")}</div>`;
+ if(!raw){await model();if(!here())return;out.innerHTML=`<p class="note">Type or speak in English or Urdu. Typed Roman Urdu works too. The answers are ayahs, never text written by the app.</p>${chips(EXQ)}<details><summary>Browse all ${T_.length} topics</summary>${chips(T_.map(t=>t.name).sort((a,b)=>a.localeCompare(b,"en",{sensitivity:"base"})),cap)}</details>${upBox()}`;wireUp();return}
+ const ref=refOf(raw);if(ref){out.innerHTML=`<button class="btn main" data-k="${ref}">Go to ${ref}</button>`;return}
+ if(!IDX||idxId!==S.ur+"_"+S.en||(!VEC&&await model()))if(here())out.innerHTML='<p class="note" role="status">Preparing search…</p>';
+ let I,r;try{I=await getIndex();if(!here())return;r=await rank(raw,I)}catch(e){if(here())fail(out,search,e);return}if(!here())return;
+ const deep=S.cr&&MOD&&ceCan()&&r.order.length>1&&r.ask;paintAsk(raw,r,I,deep?"Reading the closest ayahs…":"");
+ if(deep){let z=null;const y=scrollY;try{z=await reread(r,I,here)}catch{}if(!here())return;if(z&&Math.abs(scrollY-y)<60)paintAsk(raw,z,I,"");else if($("ceNow"))$("ceNow").remove()}}
+function paintAsk(raw,r,I,busyMsg){const out=$("qOut"),set=new Set(r.own.concat(r.ext)),K=passages(r.key,I),P=passages(r.order,I),nS=new Set(K.concat(P).map(p=>p.s)).size;
+ const crisis=CRISIS.test(raw)?`<div class="grp"><p><b>If you are thinking about ending your life, please talk to someone now.</b> Call your local emergency number, or find a helpline for your country at ${ext("https://findahelpline.com","findahelpline.com")}. Tell someone you trust how you are feeling.</p></div>`:"";
+ const fx=r.Q.fixed.length?`<p class="note">Searching for ${r.Q.fixed.map(f=>`“${esc(f[1])}”`).join(", ")} in place of ${r.Q.fixed.map(f=>`“${esc(f[0])}”`).join(", ")}.</p>`:"";
+ if(!P.length&&!K.length){out.innerHTML=crisis+fx+`<p>No ayah was found for this. Try one or two simple words, such as "honesty" or "parents".</p>`+upBox();wireUp();return}
+ const card=(p,key)=>{const L=I.slice(p.a,p.b+1),k=L[0].k,[c,n]=k.split(":"),last=L[L.length-1].k.split(":")[1],w=new Set();L.forEach(v=>tk(v.nen+" "+(r.Q.ara?v.nur+" "+v.nar:"")).forEach(x=>{if(set.has(ST(x)))w.add(x)}));
+  return`<div class="res${key?" key":""}"><b>${esc(CH[c-1].n)} ${k}${L.length>1?"–"+last:""}</b><small class="why">${w.size?"Mentions: "+esc([...w].slice(0,4).join(", ")):key?"Chosen for this topic":"Close in meaning"}</small>${L.map(v=>`<span class="ar" style="display:block" lang="ar">${esc(v.q)}</span><span class="ur" style="display:block" lang="ur">${r.Q.ara?hls(v.ur,set):esc(v.ur)}</span><span class="en" style="display:block">${hls(v.en,set)}</span>`).join("")}<div class="acts"><button class="btn" data-k="${k}">Read in surah</button><button class="btn" data-tf="${k}">Tafsir</button></div></div>`};
+ const note="This is a search, not a ruling or a tafsir: read the ayahs around each one, and ask a scholar about rulings.";
+ out.innerHTML=crisis+fx+(r.direct?`<p class="note">Found in ${nS} surah${nS===1?"":"s"}. ${note}</p>`:`<p class="note"><b>No ayah uses your exact words.</b> These are the closest matches and may not be about your topic. ${note}</p>`)
+ +(K.length?`<h2>Key ayahs on ${esc(r.Q.tp.map(t=>t.name).join(" and "))}</h2>${K.map(p=>card(p,1)).join("")}`:"")+(P.length?(K.length?"<h2>More ayahs</h2>":"")+(busyMsg?`<p class="note" id="ceNow" role="status">${busyMsg}</p>`:"")+P.slice(0,askN).map(p=>card(p)).join(""):"")+(P.length>askN?'<button class="btn main" id="more">Show more</button>':"")+upBox();
+ if($("more"))$("more").onclick=()=>{askN+=10;const y=scrollY;paintAsk(raw,r,I,"");scrollTo({top:y,behavior:"instant"})};wireUp()}
+$("modes").onclick=e=>{const b=e.target.closest("[data-m]");if(b&&b.dataset.m!==mode)setMode(b.dataset.m)};
+$("qOut").addEventListener("click",e=>{const x=e.target.closest("[data-ex]"),t=e.target.closest("[data-tf]");if(x){$("q").value=x.dataset.ex;askN=10;search();scrollTo({top:0,behavior:"instant"})}if(t){const [c,n]=t.dataset.tf.split(":").map(Number);openTaf(c,n)}if(e.target.closest("[data-ask]"))setMode("ask");const d=e.target.closest("[data-w]");if(d){$("q").value=d.dataset.w;search()}});
+
+/* ---------- tajwid guide ---------- */
+$("openTaj").onclick=()=>{drawTaj();open("dTaj")};
+function drawTaj(){$("tajOut").innerHTML=`<div class="tj"><label class="chk">Show tajwid colours in the text<input type="checkbox" id="tjOn" ${S.taj?"checked":""}></label>
+<p class="note">One count is roughly the time to open or close a finger. Tap a word in the text to see which rules it contains. A colour appears only where two separate checks agree on the rule. This guide supports learning with a teacher; it does not replace one.</p>
+${Object.values(RULES).map(r=>`<div class="rule"><h3><span class="sw ${r[0]}"></span>${esc(r[1])}</h3><p>${esc(r[2])}</p><p class="ur" lang="ur">${esc(r[3])}</p><button class="btn" data-k="${r[4]}">See it in ${r[4]}</button></div>`).join("")}
+<div class="rule"><h3>Izhar (no colour)</h3><p>Noon sakinah or tanween before ء ه ع ح غ خ. Pronounce the noon clearly, with no extra ghunnah.</p><p class="ur" lang="ur">نون ساکن یا تنوین کے بعد ء ه ع ح غ خ آئے تو نون کو صاف پڑھیں، زائد غنہ نہ کریں۔</p></div></div>`;
+ $("tjOn").onchange=e=>{S.taj=e.target.checked;save();$("main").classList.toggle("tj",S.taj)}}
+
+/* ---------- tafsir ---------- */
+let tf=[1,1],tft=0;
+$("tafSel").innerHTML=["Urdu","English","Arabic"].map(l=>`<optgroup label="${l}">${TAF.filter(t=>t[2]===l).map(t=>`<option value="${t[0]}">${esc(t[1])}</option>`).join("")}</optgroup>`).join("");
+$("tafSel").value=S.taf;$("tafSel").onchange=e=>{S.taf=+e.target.value;save();drawTaf()};
+$("tafP").onclick=()=>{if(tf[1]>1){tf[1]--;drawTaf()}};$("tafN").onclick=()=>{if(tf[1]<CH[tf[0]-1].v){tf[1]++;drawTaf()}};
+function openTaf(c,n){tf=[c,n];open("dTaf");drawTaf()}
+function clean(html){const d=new DOMParser().parseFromString(html,"text/html"),ok=new Set(["P","DIV","SPAN","H1","H2","H3","H4","B","STRONG","I","EM","UL","OL","LI","BR","BLOCKQUOTE","SUP"]);
+ d.querySelectorAll("script,style,iframe,object,embed,svg,math,template,noscript").forEach(e=>e.remove());
+ [...d.body.querySelectorAll("*")].reverse().forEach(e=>{if(e.tagName==="DIV"&&/^\d+$/.test(e.textContent.trim())){e.remove();return}if(!ok.has(e.tagName)){e.replaceWith(...e.childNodes);return}
+  const c=["arabic","reference"].filter(x=>e.classList.contains(x)).join(" ");[...e.attributes].forEach(a=>e.removeAttribute(a.name));if(c)e.className=c});return d.body.innerHTML}
+async function drawTaf(){const my=++tft,[c,n]=tf,k=c+":"+n,T=TAF.find(t=>t[0]===S.taf)||TAF[0],o=$("tafOut");$("tafT").textContent=`Tafsir · ${CH[c-1].n} ${k}`;$("tafP").disabled=n<2;$("tafN").disabled=n>=CH[c-1].v;
+ o.innerHTML='<p class="note">Loading tafsir…</p>';let r;
+ try{if(PK["f"+T[0]]){const F=await packed("f"+T[0]);let a=n,up=T[0]===817||T[0]===818,m=CH[c-1].v;while(a>=1&&a<=m&&!F[c+":"+a])a+=up?1:-1;r=F[c+":"+a]?{h:F[c+":"+a],v:[],from:a!==n?c+":"+a:""}:{h:"",v:[]}}
+  else r=await cached(`f${T[0]}_${k}`,async()=>{const t=(await get(`/tafsirs/${T[0]}/by_ayah/${k}`)).tafsir;return{h:String(t.text||""),v:Object.keys(t.verses||{}).filter(x=>KEY.test(x))}},x=>typeof x.h==="string"&&x.v.every(k=>KEY.test(k)))}catch{if(my===tft)fail(o,drawTaf);return}
+ if(my!==tft)return;const v=c===cur&&V[n-1],body=clean(r.h);
+ o.innerHTML=(v?`<p class="ar" style="font-size:26px" lang="ar">${v.w.map(w=>wordHTML(w)).join(" ")}</p>`:"")+(r.v.length>1?`<p class="note">This passage covers ${r.v[0]} to ${r.v[r.v.length-1]}.</p>`:"")
+ +(r.from?`<p class="note">This tafsir lists no separate entry for ${k}. Showing the nearest passage, at ${r.from}.</p>`:"")+(plain(body)?`<div class="taf ${T[3]} ${T[3]==="e"?"":"rtl"}">${body}</div>`:'<p class="note">This tafsir has no separate entry for this ayah. It is usually covered with an earlier ayah: try Prev, or choose another tafsir.</p>');
+ $("dTaf").scrollTop=0}
+
+/* ---------- settings ---------- */
+const VERSION="1.3.2",RELEASED="23 December 2026",MAIL="rabdurrehman@hotmail.com";
+const opts=(L,v)=>L.map(([i,n])=>`<option value="${i}" ${i===v?"selected":""}>${esc(n)}</option>`).join("");
+let inst=null;
+const appBox=()=>!location.protocol.startsWith("http")||MADE||matchMedia("(display-mode:standalone)").matches?"":`<div class="grp"><h3>Install as an app</h3><p class="note">Puts My Quran App on your phone with its own icon, full screen.</p>${inst?'<button class="btn main" id="xApp">Install app</button>':'<p class="note">In Chrome, open the ⋮ menu and choose "Add to Home screen" or "Install app". If it is already installed, open it from your apps.</p>'}</div>`;
+async function installApp(){const e=inst;if(!e)return;inst=null;try{await e.prompt();await e.userChoice}catch{}if($("dSet").open&&!busy)drawSet()}
+$("openSet").onclick=()=>{drawSet();open("dSet")};
+function drawSet(){$("setOut").innerHTML=`
+<div class="grp"><h3>Reading</h3><label>Arabic text size<input type="range" id="xAr" min="24" max="56" value="${S.ar}"></label>
+<label>Translation text size<select id="xTx">${[[90,"Small"],[100,"Normal"],[115,"Large"],[130,"Larger"],[150,"Largest"]].map(([a,b])=>`<option value="${a}" ${S.tx===a?"selected":""}>${b}</option>`).join("")}</select></label>
+<label>Appearance<select id="xTh">${[["auto","Match device"],["light","Light"],["dark","Dark"]].map(([a,b])=>`<option value="${a}" ${S.theme===a?"selected":""}>${b}</option>`).join("")}</select></label>
+<label class="chk">Say a word aloud when I tap it<input type="checkbox" id="xSay" ${S.say?"checked":""}></label>
+<label class="chk">Show the full ayah meaning in the word card<input type="checkbox" id="xFull" ${S.full?"checked":""}></label></div>
+<div class="grp"><h3>Translations</h3><label>Urdu<select id="xUr">${opts(UR,S.ur)}</select></label><label class="chk">Show Urdu under each ayah<input type="checkbox" id="xSU" ${S.showUr?"checked":""}></label>
+<label>English<select id="xEn">${opts(EN,S.en)}</select></label><label class="chk">Show English under each ayah<input type="checkbox" id="xSE" ${S.showEn?"checked":""}></label></div>
+<div class="grp"><h3>Recitation</h3><label>Reciter<select id="xRec">${opts(RECITERS,S.rec)}</select></label></div>
+${appBox()}<div class="grp"><h3>Space on this device</h3><p class="note" id="xUse">Working out the space used…</p>
+<ul class="need"><li><span>The app itself</span><b>under 1 MB</b></li><li><span>Search text, kept after your first search</span><b>about 5 MB</b></li><li><span>Meaning search</span><b>${PK.m2v?"already inside":"about 8 MB kept (30 MB download)"}</b></li><li><span>Recitation checker</span><b>about 36 or 80 MB, by size chosen</b></li><li><span>Offline file, if you make one</span><b>${MADE?"you are using it":S.off?S.off+" MB last time":"roughly 30 to 60 MB"}</b></li><li><span>Sound for a surah</span><b>shown while it saves</b></li></ul>
+<button class="btn" id="xDelS">Remove saved sound</button></div>
+${ceCan()?`<div class="grp"><h3>Closer reading</h3><p class="note">An extra step for topic search. It compares your question with the 24 closest ayahs and re-orders them. In a test on 103 topics it improved the order on 62, made it worse on 29 and changed nothing on 12. It adds a second or more to each search. Needs meaning search and about 50 MB.</p><label class="chk">Use closer reading<input type="checkbox" id="xCr" ${S.cr?"checked":""}></label><progress id="cePr" max="1" value="0" hidden></progress><p class="note" id="ceMsg" role="status"></p><button class="btn" id="ceDel">Remove its download</button></div>`:""}
+<div class="grp"><h3>Use without internet</h3>
+${MADE?`<p class="note">This is the full offline copy, made on ${esc(MADE)}. The Quran, word meanings, all translations and all tafsirs are inside this file.</p>`:`<p class="note">Makes one HTML file with the Quran, word meanings, 12 translations, 10 tafsirs, tajwid and search. If you have turned on meaning search, that goes in too. Every surah is checked before it goes in. Keep about 200 MB free while it is being made, stay on Wi-Fi and leave this page open. The finished file is roughly 30 to 60 MB.</p><button class="btn main" id="xOff">Make my offline file</button>`}
+<p class="note">Sound is too large for the file. You can save the words, recitation and chosen spoken translation of the surah you have open on this device.</p><button class="btn" id="xSnd">Save sound for ${esc(cur?CH[cur-1].n:"this surah")}</button>
+${MADE?"":PK.m2v?`<p class="note">Meaning search is built into this copy of the app.</p>`:`<p class="note">Meaning search can also be put inside the app, so nobody has to download it separately. This makes a new index.html of about 10 MB for your website.</p><button class="btn" id="xEmb">Make app with meaning search inside</button>`}
+<progress id="xPr" max="1" value="0" hidden></progress><p class="note" id="xMsg" role="status"></p></div>
+<div class="grp"><h3>Sources</h3><p class="note">Who the text, translations, tafsir and recitations come from, and how the Arabic was checked.</p><button class="btn" id="xSrc">View sources</button></div>
+<div class="grp" id="about"><h3>About</h3><dl class="abt"><dt>Version</dt><dd>${VERSION}</dd><dt>Released</dt><dd>${RELEASED}</dd><dt>Developed by</dt><dd>Rao Abdur Rehman</dd><dt>Feedback</dt><dd><a href="mailto:${MAIL}?subject=${encodeURIComponent("My Quran App "+VERSION+" feedback")}">${MAIL.replace("@","<wbr>@")}</a></dd></dl><p class="note">If you find a mistake, please write with the surah and ayah number, and a screenshot if you can.</p></div>`;
+ $("xRec").onchange=e=>{setRec(+e.target.value)};
+ const re=()=>{save();load(cur||S.ch,S.ay)};
+ $("xUr").onchange=e=>{S.ur=+e.target.value;re()};$("xEn").onchange=e=>{S.en=+e.target.value;re()};
+ $("xSU").onchange=e=>{S.showUr=e.target.checked;re()};$("xSE").onchange=e=>{S.showEn=e.target.checked;re()};
+ $("xSay").onchange=e=>{S.say=e.target.checked;save()};$("xFull").onchange=e=>{S.full=e.target.checked;save()};$("xAr").oninput=e=>{S.ar=+e.target.value;save();look()};$("xTx").onchange=e=>{S.tx=+e.target.value;save();look()};$("xTh").onchange=e=>{S.theme=e.target.value;save();look()};
+ if($("xOff"))$("xOff").onclick=buildFile;if($("xEmb"))$("xEmb").onclick=embedFile;showUse();$("xDelS").onclick=delSound;
+ if($("xCr")){const m=t=>{if($("ceMsg"))$("ceMsg").textContent=t};$("xCr").onchange=async e=>{if(!e.target.checked){S.cr=false;save();return}if(ceBusy)return;ceBusy=true;ceBlk="";$("xCr").disabled=true;$("cePr").hidden=false;
+   try{if(!await model())throw new Error("first");await reader(p=>{if($("cePr"))$("cePr").value=p;m(p<1?`Downloading ${Math.round(p*100)}%`:"Getting ready…")});S.cr=true;save();m("Closer reading is on.")}catch(x){if($("xCr"))$("xCr").checked=false;m(x.message==="first"?"Turn on meaning search first, in the Search section.":ceBlk?"This app's security settings blocked a file that closer reading needs. Please report it from About, below. ("+ceBlk.slice(0,140)+")":"This couldn't be set up. Check your internet connection and try again.")}
+   ceBusy=false;if($("xCr"))$("xCr").disabled=false;if($("cePr"))$("cePr").hidden=true;showUse()};
+  $("ceDel").onclick=async()=>{S.cr=false;save();CE=null;$("xCr").checked=false;try{for(const k of await caches.keys())if(/transformers|quran-lib/.test(k))await caches.delete(k)}catch{}m("Removed.");showUse()}}$("xSnd").onclick=saveSound;$("xSrc").onclick=openSrc;if($("xApp"))$("xApp").onclick=installApp;lock(busy)}
+const mb=b=>b<1048576?"under 1 MB":Math.round(b/1048576).toLocaleString()+" MB";
+const room=async()=>{try{const e=await navigator.storage.estimate();return{used:e.usage||0,free:Math.max(0,(e.quota||0)-(e.usage||0))}}catch{return null}};
+async function showUse(){const e=await room(),o=$("xUse");if(o)o.textContent=e&&location.protocol.startsWith("http")?`Used now: ${mb(e.used)}. Chrome will let this site use up to about ${e.free>1073741824?(e.free/1073741824).toFixed(0)+" GB":mb(e.free)} more.`:"This browser doesn't say how much space the app is using."}
+async function delSound(){if(busy)return;const db=await dbp;if(!db)return;const n=await new Promise(r=>{let n=0;const t=db.transaction("c","readwrite"),q=t.objectStore("c").openKeyCursor(IDBKeyRange.bound("au:http","au:http\uffff"));q.onsuccess=()=>{const c=q.result;if(c){t.objectStore("c").delete(c.primaryKey);n++;c.continue()}};t.oncomplete=()=>r(n);t.onerror=t.onabort=()=>r(-1)});say(n<0?"Couldn't remove the sound. Please try again.":n?`Removed ${n.toLocaleString()} saved sounds.`:"No sound is saved.");showUse()}
+const pool=async(L,k,f)=>{let i=0;await Promise.all(Array.from({length:k},async()=>{while(i<L.length)await f(L[i++])}))};
+const ALL=Array.from({length:114},(_,i)=>i+1);
+let busy=false;
+const say=(t,v,m)=>{if($("xMsg"))$("xMsg").textContent=t;if($("xPr")&&m){$("xPr").hidden=false;$("xPr").max=m;$("xPr").value=v}};
+const lock=b=>{busy=b;["xOff","xSnd","xEmb"].forEach(i=>{if($(i))$(i).disabled=b})};
+async function buildFile(){if(busy)return;lock(true);let wl;try{wl=await navigator.wakeLock.request("screen")}catch{}
+ const steps=114+12+10*114+1;let d=0,what="";const tick=()=>say(what,++d,steps);
+ try{if(typeof CompressionStream==="undefined")throw new Error("Please use an up-to-date Chrome or Edge.");const e0=await room();if(e0&&e0.free&&e0.free<150*1048576)throw new Error("There isn't enough free space. Please free about 200 MB and try again.");
+  const parts=[];let core={chapters:await getChapters()};let words=0,ayat=0;const seen={};
+  what="Downloading and checking the Quran…";
+  await pool(ALL,4,async n=>{const v=await getSurah(n);if(v.length!==CH[n-1].v)throw new Error("Surah "+n+" is incomplete.");core["v"+n]=v;seen[n]=1;ayat+=v.length;v.forEach(x=>words+=x.w.length);if(n!==cur)mem.delete("v"+n);tick()});
+  if(ayat!==6236||words!==77429||Object.keys(seen).length!==114)throw new Error("The word count was not right, so no file was made.");
+  what="Downloading translations…";
+  await pool([...UR,...EN],1,async([id,nm])=>{const t=await getAll(id);if(Object.keys(t).length!==6236)throw new Error(nm+" came through incomplete.");parts.push(["tr"+id,await pack(t)]);if(id!==S.ur&&id!==S.en)mem.delete("T"+id);tick()});
+  core.AR=await getArabic();core.QPC=await getQ();
+  const b64=async b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result.split(",")[1]);f.readAsDataURL(new Blob([b]))});
+  const fa=await getFont();core.font=typeof fa==="string"?fa:await b64(fa);
+  try{const css=await(await fetch("https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400&display=swap")).text(),m=css.split("@font-face").find(x=>x.includes("U+0600")).match(/url\((https:[^)]+)\)/);const x=await fetch(m[1]);if(x.ok)core.fontU=await b64(await x.arrayBuffer())}catch{}
+  try{const css=await(await fetch("https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400..600&display=swap")).text();core.fontL=[];for(const x of css.split("@font-face").slice(1)){const rg=(x.match(/unicode-range:\s*([^;]+)/)||[])[1]||"";if(!/U\+0000|U\+0100/.test(rg))continue;const f=await fetch(x.match(/url\((https:[^)]+)\)/)[1]);if(f.ok)core.fontL.push([await b64(await f.arrayBuffer()),rg])}}catch{}
+  parts.unshift(["core",await pack(core)]);core=null;
+  for(const [id,nm,lg] of TAF){what=`Downloading tafsir: ${nm} (${lg})…`;let p=await cget("P"+id);const pt=await cget("@P"+id);if(p&&!(pt&&Date.now()-pt<WEEK))p=null;
+   if(p){d+=113;tick()}else{const F={};await pool(ALL,5,async c=>{(await pages(`/tafsirs/${id}/by_chapter/${c}?per_page=300`,"tafsirs")).forEach(x=>{if(KEY.test(x.verse_key)&&(x.text||"").trim())F[x.verse_key]=x.text});tick()});p=await pack(F);await cput("P"+id,p);stamp("P"+id);mem.delete("P"+id)}
+   parts.push(["f"+id,p])}
+  const mv=await model();if(mv)parts.push(["m2v",await pack({v:mv.v,q:await b64of(mv.q),s:await b64of(mv.s)})]);
+  what="Putting the file together…";tick();
+  const a=SRC.indexOf("<!--PACKS-->"),b=SRC.indexOf("<!--/PACKS-->"),out=[SRC.slice(0,a+12)];
+  parts.push(["made",new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})]);
+  const end="<"+"/script>";parts.forEach(([k,v])=>out.push(`<script type="text/plain" id="pack-${k}">`,v,end));out.push(SRC.slice(b));
+  const f=new Blob(out,{type:"text/html"}),u=URL.createObjectURL(f),l=document.createElement("a");l.href=u;l.download="my-quran-app-offline.html";document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),120000);
+  for(const t of TAF){await cdel("P"+t[0]);await cdel("@P"+t[0])}S.off=Math.max(1,Math.round(f.size/1048576));save();showUse();
+  say(`Done. my-quran-app-offline.html (${Math.round(f.size/1048576)} MB) is in your downloads. All 6,236 ayahs and 77,429 words passed the check.`)
+ }catch(e){say(e instanceof TextError?"A surah did not match the checked copy, so no file was made. Please try again later.":(/fetch|HTTP|network|time|abort/i.test(e.message)?"The connection dropped. Press the button again to carry on.":e.message))}
+ try{wl&&wl.release()}catch{}lock(false)}
+/* the same app with the meaning model inside; everything else still loads from Quran.com */
+async function embedFile(){if(busy)return;if(modBusy)return say("Meaning search is already downloading. Try again when it finishes.");lock(true);modBusy=true;let wl;try{wl=await navigator.wakeLock.request("screen")}catch{}
+ try{if(typeof CompressionStream==="undefined")throw new Error("Please use an up-to-date Chrome or Edge.");
+  if(!await model()){await getModel(p=>say(p<1?`Downloading meaning search: ${Math.round(p*100)}%`:"Checking the download…",p,1));if(!await model())throw new Error("The phone could not store meaning search. Free some space and try again.")}
+  say("Putting the file together…",1,1);const m=MOD,p=await pack({v:m.v,q:await b64of(m.q),s:await b64of(m.s)}),o=await unpack(p),q=new Int8Array(await ofB64(o.q)),z=new Float32Array(await ofB64(o.s));
+  if(q.length!==m.q.length||!q.every((x,i)=>x===m.q[i])||!z.every((x,i)=>x===m.s[i])||o.v.length!==m.v.length)throw new Error("The file did not pass its check, so it was not saved. Please try again.");
+  const a=SRC.indexOf("<!--PACKS-->"),b=SRC.indexOf("<!--/PACKS-->"),f=new Blob([SRC.slice(0,a+12),'<script type="text/plain" id="pack-m2v">',p,"<"+"/script>",SRC.slice(b)],{type:"text/html"}),u=URL.createObjectURL(f),l=document.createElement("a");
+  l.href=u;l.download="index.html";document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),120000);
+  say(`Done. index.html (${(f.size/1048576).toFixed(1)} MB) is in your downloads. If your phone named it something like "index (3).html", rename it to index.html before uploading.`)
+ }catch(e){say(e.message==="changed"?"The download did not match the expected copy, so no file was made. Please try again.":/fetch|HTTP|network/i.test(e.message)?"The connection dropped. Press the button again to retry.":e.message)}
+ modBusy=false;try{wl&&wl.release()}catch{}lock(false)}
+async function saveSound(){if(busy||!cur)return;lock(true);const c=cur,nm=CH[c-1].n;let bad=0,d=0,sz=0,got=0;
+ try{if(!await dbp)throw 0;if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+  const A=await getAudio(c),L=[];(await getSurah(c)).forEach(v=>{L.push(A[c+":"+v.n].u);if(S.tra)L.push(trURL(c,v.n));v.w.forEach((_,i)=>L.push(wordURL(c,v.n,i+1)))});
+  await pool(L,6,async u=>{const had=await blobGet(u);let ok=!!had;if(had){sz+=had.size;got++}for(let i=0;i<2&&!ok;i++)try{const r=await fetch(u);if(r.ok){const b=await r.blob();ok=await blobPut(u,b);if(ok){sz+=b.size;got++}}}catch{}if(!ok)bad++;say(`Saving sound for ${nm}: ${++d} of ${L.length}${got>15?`. About ${mb(sz/got*L.length)} in total`:""}`,d,L.length)});
+  say(bad?`Saved ${L.length-bad} of ${L.length} sounds for ${nm}. Press the button again to retry the rest.`:`All sound for ${nm} is saved on this device (${mb(sz)}).`);showUse()
+ }catch{say("Couldn't save the sound here. Check your connection, and open the file in Chrome or Edge.")}lock(false)}
+/* ---------- sections ---------- */
+let view="home",yS=0;
+const setHH=()=>document.documentElement.style.setProperty("--hh",HH()+"px");
+addEventListener("resize",setHH);
+/* these two need the surah list first */
+function drawSec(){const r=view==="recite";if(!CH.length)$(r?"vRecite":"vHifz").innerHTML='<p class="msg">Loading…</p>';else if(r)drawRecite();else drawHifz()}
+function show(v,quiet){if(v===view)return;const was=view;if(was==="search"){yS=scrollY;voiceStop()}hidePop();clipStop();if(view==="recite"&&rcSess)rcStop();if(v!=="read"&&playing)pause();view=v;document.body.dataset.sec=v;
+ document.querySelectorAll(".tabs button").forEach(b=>{b.setAttribute("aria-pressed",b.dataset.v===v);if(b.dataset.v===v)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+ $("main").hidden=v!=="read";$("vSearch").hidden=v!=="search";setHH();look();$("vRecite").hidden=v!=="recite";$("vHifz").hidden=v!=="hifz";
+ if(v==="read"){if(S.ay>1)jump(S.ay);else scrollTo({top:0,behavior:"instant"})}else scrollTo({top:0,behavior:"instant"});
+ if(v==="recite"||v==="hifz")drawSec();if(v==="home")drawHome();if(v==="search"){if(!$("qOut").firstChild)search();scrollTo({top:yS,behavior:"instant"});if(!phone)$("q").focus({preventScroll:true})}
+ if(!quiet)try{if(was==="home")history.pushState({in:1},"","#"+v);else history.replaceState(history.state,"",v==="home"?location.pathname+location.search:"#"+v)}catch{}}
+document.querySelector(".tabs").onclick=e=>{const b=e.target.closest("[data-v]");if(b)show(b.dataset.v)};
+
+/* one ayah, played a set number of times, lighting words inside any container */
+const clipAu=new Audio();let clipT=0,clipRaf,clipEl=null;
+function clipStop(){clipT++;clipAu.pause();cancelAnimationFrame(clipRaf);if(clipEl){clipEl.querySelectorAll(".w.now").forEach(x=>x.classList.remove("now"))}}
+async function clip(el,s,a,times=1){clipStop();const my=++clipT;clipEl=el;wt++;wordAu.pause();
+ try{const A=(await getAudio(s))[s+":"+a],go=await setSrc(clipAu,A.u,"c");if(my!==clipT)return false;go();clipAu.playbackRate=+S.rate;
+  for(let i=0;i<times;i++){clipAu.currentTime=0;await clipAu.play();
+   const loop=()=>{if(my!==clipT)return;const t=clipAu.currentTime*1000,g=A.s.find(x=>x.length>=4&&t>=x[2]&&t<=x[3]);el.querySelectorAll(".w.now").forEach(x=>x.classList.remove("now"));if(g){const w=el.querySelector(`.w[data-k="${s}:${a}:${g[1]}"]`);if(w)w.classList.add("now")}clipRaf=requestAnimationFrame(loop)};loop();
+   await new Promise(r=>{clipAu.onended=r;const iv=setInterval(()=>{if(my!==clipT){clearInterval(iv);r()}},150);clipAu.addEventListener("ended",()=>clearInterval(iv),{once:true})});
+   cancelAnimationFrame(clipRaf);if(my!==clipT)return false;if(i<times-1)await new Promise(r=>setTimeout(r,500));if(my!==clipT)return false}
+  el.querySelectorAll(".w.now").forEach(x=>x.classList.remove("now"));return true
+ }catch{if(my===clipT)toast("Couldn't play this. Check your internet connection.");return false}}
+/* words of an ayah for the practice screens. mode(i): "" | "hid" | "hint" */
+function wordsHTML(s,v,mode=()=>"",mark=()=>""){return v.w.map((w,i)=>{const m=mode(i),k=`${s}:${v.n}:${i+1}`;let h=wordHTML(w);
+ if(m==="hint"){const c=clus(chs(w.q)),f=c[0].x.map(x=>x[0]).join("");h=`${esc(f)}<span class="rest">${esc(c.slice(1).map(x=>x.x.map(y=>y[0]).join("")).join(""))}</span>`}
+ return `<span class="w ${m} ${mark(i)}" role="button" tabindex="${i?-1:0}" data-k="${k}" ${m?'aria-label="Hidden word. Tap to show."':""}>${h}</span>`}).join(" ")+` <span class="end">${esc(v.e)}</span> `}
+const surahOpts=s=>CH.map(c=>`<option value="${c.id}" ${c.id===s?"selected":""}>${c.id}. ${esc(c.n)}</option>`).join("");
+const clampN=(x,a,b)=>Math.min(b,Math.max(a,Math.round(+x)||a));
+
+/* ---------- recite: on-device checker (Tilawa, MIT) ---------- */
+const TILAWA="https://esm.sh/@tilawa/core@2.5.1/web?deps=onnxruntime-web@1.30.0";
+const phone=matchMedia("(pointer:coarse)").matches;
+let rc={s:0,f:1,t:1,hide:false,taj:true,tier:phone?"lite":"full"},rcMod=null,rcEng=null,rcSess=null,rcMic=null,rcBusy=false,rcMsg="",rcRes=null,rcPcm=[],rcV=[];
+try{Object.assign(rc,JSON.parse(localStorage.getItem("quranRecite")||"{}"),{s:0})}catch{}
+if(!["lite","full"].includes(rc.tier))rc.tier=phone?"lite":"full";
+const rcSave=()=>{try{localStorage.setItem("quranRecite",JSON.stringify({hide:rc.hide,taj:rc.taj,tier:rc.tier,ready:rc.ready}))}catch{}};
+/* the checker's files are kept with the rest of the app's data */
+const rcMem=new Map(),rcStore={
+ async get(k){if(rcMem.has(k))return rcMem.get(k);const b=await blobGet("tilawa/"+k);return b?new Uint8Array(await b.arrayBuffer()):null},
+ async put(k,b){if(!await blobPut("tilawa/"+k,new Blob([b])))rcMem.set(k,b)},
+ async delete(k){rcMem.delete(k);await cdel("au:tilawa/"+k)},
+ async keys(){const db=await dbp;const m=[...rcMem.keys()];if(!db)return m;return new Promise(r=>{const q=db.transaction("c").objectStore("c").getAllKeys();q.onsuccess=()=>r(m.concat(q.result.filter(k=>String(k).startsWith("au:tilawa/")).map(k=>k.slice(10))));q.onerror=()=>r(m)})}};
+const KIND={
+ wrong_word:["Different word","This word sounded different from the mushaf."],
+ omitted_word:["Missed word","This word was not heard."],
+ added_word:["Extra word","An extra word was heard around here."],
+ skipped_passage:["Skipped part","The recitation jumped ahead from here."],
+ short_vowel:["Vowel (harakah)","A zabar, zer or pesh sounded like a different one."],
+ missing_shadda:["Shaddah","The doubled letter was not held long enough."],
+ madd_natural:["Madd too short","A long madd was held no longer than a natural two-count madd. Stretch it to its full 4 to 6 counts."],
+ tafkheem:["Heavy or light letter","A letter that should be heavy sounded light, or the other way round."],
+ ghunna:["Ghunnah","The nasal sound was not clear. Hold it for two counts."],
+ qalqalah:["Qalqalah","The light echo on ق ط ب ج د was not heard."]};
+const kind=c=>KIND[c]||(c.startsWith("consonant")?["Letter sound","A letter sounded like a nearby one. Check where it is pronounced from."]:["Pronunciation","This word sounded different from what was expected."]);
+/* the checker follows Tanzil's word split; 37:130 is the one ayah that differs */
+const rcWord=l=>{const n=(rcV.find(v=>v.n===l.ayah)||{w:[]}).w.length;return Math.min(l.word,n||l.word)};
+function drawRecite(){if(!rc.s){rc.s=cur||1;rc.f=S.ay||1;rc.t=Math.min(CH[rc.s-1].v,rc.f+2)}const c=CH[rc.s-1],live=!!rcSess;
+ $("vRecite").innerHTML=`<h1>Recite and check</h1><p class="lead">Recite a passage and the app points out words, letters and tajwid that sounded different. Your voice stays on this device.</p>
+ ${live?"":`<div class="grp"><div class="trio"><label>Surah<select id="rcS">${surahOpts(rc.s)}</select></label><label>From<input type="number" inputmode="numeric" id="rcF" min="1" max="${c.v}" value="${rc.f}"></label><label>To<input type="number" inputmode="numeric" id="rcT" min="1" max="${c.v}" value="${rc.t}"></label></div>
+ <label class="chk">Hide the text, to test memory<input type="checkbox" id="rcH" ${rc.hide?"checked":""}></label>
+ <label class="chk">Check tajwid as well as words<input type="checkbox" id="rcJ" ${rc.taj?"checked":""}></label></div>`}
+ <div class="page ${S.taj?"tj":""}" id="rcPage" lang="ar"><span style="font:15px var(--ui)">Loading…</span></div><div id="rcCtl"></div><div id="rcOut" aria-live="polite"></div>
+ ${live?"":`<details class="grp"><summary>What it can and can't check</summary><ul><li><b>Words:</b> different, missed and extra words, and skipped parts.</li><li><b>Tajwid:</b> long madds held too short, shaddah, ghunnah, qalqalah, heavy and light letters, vowels, and letters that sound alike.</li><li><b>Not checked:</b> the length of natural and optional madds, and where you stop.</li><li>It can miss mistakes and can warn about correct recitation. It is made for adult voices at a steady pace in the reading of Hafs. Treat each point as a prompt to listen again, and let a qualified teacher decide.</li></ul></details>
+ <details class="grp"><summary>Test the checker</summary><p class="note">Plays no sound. It gives the checker Al-Fatihah by Mishari al-Afasy twice: once complete, then with one word cut out. It should stay quiet the first time and find the missing word the second time.</p><button class="btn" id="rcTest">Run the test</button><p class="note" id="rcTestOut" role="status"></p></details>`}`;
+ rcPageDraw();rcCtl();rcResume();if(rcRes)rcResults();if(live)return;
+ const re=()=>{rcRes=null;drawRecite()};
+ $("rcS").onchange=e=>{rc.s=+e.target.value;rc.f=1;rc.t=Math.min(CH[rc.s-1].v,5);re()};
+ $("rcF").onchange=e=>{rc.f=clampN(e.target.value,1,c.v);rc.t=Math.max(rc.f,rc.t);re()};$("rcT").onchange=e=>{rc.t=clampN(e.target.value,rc.f,c.v);re()};
+ $("rcH").onchange=e=>{rc.hide=e.target.checked;rcSave();rcPageDraw()};$("rcJ").onchange=e=>{rc.taj=e.target.checked;rcSave()};
+ $("rcTest").onclick=rcSelfTest}
+/* once downloaded, the checker opens by itself */
+let rcAuto=false,rcBlk="";
+document.addEventListener("securitypolicyviolation",e=>{if(/esm\.sh|tilawa\.dev/.test(e.blockedURI))rcBlk=e.blockedURI;if(/jsdelivr\.net|huggingface\.co|hf\.co/.test(e.blockedURI))ceBlk=e.blockedURI});
+async function rcResume(){if(rcAuto||rcEng||rcBusy)return;rcAuto=true;if(rc.ready!==rc.tier)return;if((await rcStore.keys().catch(()=>[])).length)rcLoad();else{rc.ready="";rcSave()}}
+let rcDrawT=0;
+async function rcPageDraw(){const my=++rcDrawT,s=rc.s,f=rc.f,t=rc.t;let v;try{v=await getSurah(s)}catch(e){if(my===rcDrawT&&$("rcPage"))fail($("rcPage"),rcPageDraw,e);return}if(my!==rcDrawT||!$("rcPage"))return;
+ rcV=v.filter(x=>x.n>=f&&x.n<=t);const hid=rc.hide&&!rcRes;$("rcPage").innerHTML=rcV.map(x=>wordsHTML(s,x,()=>hid?"hid":"")).join("");if(rcRes)rcPaint();$("rcPage").onclick=e=>{const w=e.target.closest(".w");if(!w||rcSess||w.classList.contains("hid"))return;const [a,b,c]=w.dataset.k.split(":").map(Number);sayAt(a,b,c)}}
+function rcCtl(){const o=$("rcCtl");if(!o)return;
+ if(rcSess&&rcMic)o.innerHTML=`<div class="grp"><p id="rcSt" role="status">Listening. Begin when you are ready.</p><div class="lvl"><i id="rcLv"></i></div><button class="btn stop big" id="rcEnd">Stop and see the result</button></div>`;
+ else if(rcBusy)o.innerHTML=`<div class="grp"><p id="rcSt" role="status">${esc(rcMsg)}</p><progress id="rcPr" max="1" ${rcMsg.startsWith("Download")?'value="0"':""}></progress></div>`;
+ else if(!rcEng)o.innerHTML=`<div class="grp"><h3>${rc.ready===rc.tier?"Open the recitation checker":"Get the recitation checker"}</h3><p class="note">You download it once. After that it opens by itself when you come to this section. It needs internet to start.</p><label>Size<select id="rcTier"><option value="lite" ${rc.tier==="lite"?"selected":""}>Smaller, about 36 MB, best for phones</option><option value="full" ${rc.tier==="full"?"selected":""}>Larger, about 80 MB, for computers</option></select></label><button class="btn main big" id="rcGet">${rc.ready===rc.tier?"Try again":"Set up the checker"}</button>${rcMsg?`<p class="note" role="status">${esc(rcMsg)}</p>`:""}</div>`;
+ else o.innerHTML=`<div class="grp"><button class="btn main big" id="rcGo">${rcRes?"Recite again":"Start reciting"}</button><label class="btn" for="rcFile">Check a saved recording</label><input type="file" id="rcFile" accept="audio/*,video/mp4,.m4a,.mp3,.wav,.ogg,.opus" hidden>${rcMsg?`<p class="note" role="status">${esc(rcMsg)}</p>`:""}</div>`;
+ if($("rcTier"))$("rcTier").onchange=e=>{rc.tier=e.target.value;rcSave()};if($("rcGet"))$("rcGet").onclick=()=>rcLoad();
+ if($("rcGo"))$("rcGo").onclick=rcStart;if($("rcEnd"))$("rcEnd").onclick=rcStop;if($("rcFile"))$("rcFile").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)rcFile(f)}}
+async function rcLoad(){if(rcEng)return true;if(rcBusy)return false;const had=rc.ready===rc.tier;rcBusy=true;rcBlk="";rcMsg=had?"Opening the checker…":"Downloading the checker…";rcCtl();
+ try{try{rcMod=rcMod||await import(TILAWA)}catch{const e=new Error();e.cdn=true;throw e}
+  rcEng=await rcMod.createTilawa({tier:rc.tier,telemetry:false,storage:rcStore,onProgress:p=>{if($("rcSt"))$("rcSt").textContent=had&&p.fromCache!==false?"Opening the checker…":p.stage==="warmup"?"Getting ready…":p.stage==="reference"?"Downloading the reference…":`Downloading the checker… ${Math.round(p.fraction*100)}%`;if($("rcPr"))$("rcPr").value=p.fraction}});rcMsg="";rc.ready=rc.tier;rcSave();if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+ }catch(e){rcMsg=rcBlk?"This app's security settings blocked a file the checker needs. Please report it from Settings, About. ("+rcBlk.slice(0,140)+")":e&&e.cdn?(navigator.onLine?"The checker's program file (from esm.sh) can't be reached just now. Reading and Hifz still work. Please try again later.":"You are offline. The checker needs internet to start. Reading and Hifz still work."):"The checker couldn't be opened. Check your internet connection and free space, then try again. ("+String(e&&e.message||e).slice(0,140)+")"}
+ rcBusy=false;rcCtl();return !!rcEng}
+function rcOpen(){rcRes=null;rcPcm=[];const m=new Map();rcSess=rcEng.startMemorization({surah:rc.s,fromAyah:rc.f,toAyah:rc.t},{pronunciation:rc.taj});rcSess._m=m;rcSess._far=null;
+ rcSess.onAudio((p,ms)=>rcPcm.push([ms,p.slice(0)]));
+ rcSess.subscribe(e=>{if(e.type==="checker"&&e.location&&e.location.surah===rc.s&&e.location.ayah>=rc.f&&e.location.ayah<=rc.t){m.set(e.id,e);rcLive()}
+  if(e.type==="position"&&e.state==="locked"&&e.observed[0]){const w=e.observed[0].word;if(w.surah===rc.s&&w.ayah>=rc.f&&w.ayah<=rc.t){rcSess._at=w;const f=rcSess._far;if(!f||w.ayah>f.ayah||(w.ayah===f.ayah&&w.word>f.word))rcSess._far=w;rcLive()}}});return rcSess}
+const rcBad=m=>[...m.values()].filter(e=>e.state==="confirmed").sort((a,b)=>a.location.ayah-b.location.ayah||a.location.word-b.location.word);
+function rcLive(){const p=$("rcPage");if(!p||!rcSess)return;const at=rcSess._at,far=rcSess._far;
+ p.querySelectorAll(".w").forEach(w=>{const [,a,i]=w.dataset.k.split(":").map(Number),passed=far&&(a<far.ayah||(a===far.ayah&&i<=far.word));w.classList.toggle("at",!!at&&a===at.ayah&&i===rcWord(at));w.classList.toggle("done",!!passed);if(passed)w.classList.remove("hid")});
+ for(const e of rcBad(rcSess._m)){const w=p.querySelector(`[data-k="${rc.s}:${e.location.ayah}:${rcWord(e.location)}"]`);if(w)w.classList.add("bad")}
+ if($("rcSt")&&at)$("rcSt").textContent=`Following you at ayah ${at.ayah}.`;const c=p.querySelector(".at");if(c&&rcMic){const r=c.getBoundingClientRect();if(r.bottom>innerHeight-90||r.top<HH())c.scrollIntoView({block:"center",behavior:"smooth"})}}
+async function rcStart(){let prep;try{prep=rcMod.prepareMicrophone()}catch(e){rcMic=null;return rcMicFail(e)}
+ clipStop();rcOpen();try{rcMic=await rcEng.listen(rcSess,{prepared:prep,onLevel:d=>{if($("rcLv"))$("rcLv").style.width=Math.max(0,Math.min(100,(d+60)*2))+"%"}});rcMsg="";drawRecite();scrollTo({top:0,behavior:"instant"})}catch(e){try{rcSess.dispose()}catch{}rcSess=null;rcMic=null;rcMicFail(e)}}
+function rcMicFail(e){const web=location.protocol==="https:"||["localhost","127.0.0.1"].includes(location.hostname),no=e&&(e.reason==="denied"||e.reason==="insecure-context");
+ rcMsg=no&&!web?"Live listening is blocked because the app is open as a saved file, not from a web address. Open it from its web address to use the microphone, or check a saved recording.":no?"The microphone is blocked. Allow it for this page in your browser's settings, then try again.":"No microphone could be opened. You can check a recording instead.";rcCtl()}
+async function rcStop(){if(!rcSess)return;const s=rcSess,mic=rcMic;rcMic=null;rcBusy=true;rcMsg="Finishing the check…";rcCtl();try{mic?await mic.stop():await s.end()}catch{}rcFinish(s)}
+function rcFinish(s){rcRes={bad:rcBad(s._m),unsure:[...s._m.values()].filter(e=>e.state==="uncertain").length,far:s._far,pcm:rcPcm,taj:rc.taj,off:new Set()};try{s.dispose()}catch{}rcSess=null;rcBusy=false;rcMsg="";hzFromCheck(rc.s,rcRes.bad.map(e=>[e.location.ayah,rcWord(e.location)]));if(view==="recite"){drawRecite();setTimeout(()=>{if($("rcOut"))$("rcOut").scrollIntoView({block:"start",behavior:"smooth"})},120)}}
+const decode16=async b=>{const x=await new OfflineAudioContext(1,16,16000).decodeAudioData(b);const n=x.numberOfChannels,a=x.getChannelData(0).slice();for(let c=1;c<n;c++){const d=x.getChannelData(c);for(let i=0;i<a.length;i++)a[i]+=d[i]}if(n>1)for(let i=0;i<a.length;i++)a[i]/=n;return a};
+async function feed(sess,a,on){for(let i=0;i<a.length;i+=4800){await sess.pushAudio(a.slice(i,i+4800),16000);if(on)on(Math.min(1,(i+4800)/a.length));if(i%48000===0)await new Promise(r=>setTimeout(r))}}
+async function rcFile(f){rcBusy=true;rcMsg="Listening to your recording…";rcRes=null;rcCtl();let s;try{const a=await decode16(await f.arrayBuffer());s=rcOpen();await feed(s,a,x=>{if($("rcPr"))$("rcPr").value=x});await s.end();rcFinish(s)}catch(e){try{s&&s.dispose()}catch{}rcSess=null;rcBusy=false;rcMsg="That file couldn't be read. Try an MP3, M4A or WAV recording.";rcCtl()}}
+function rcPaint(){const p=$("rcPage");if(!p||!rcRes)return;p.querySelectorAll(".bad").forEach(x=>x.classList.remove("bad"));const far=rcRes.far;
+ p.querySelectorAll(".w").forEach(w=>{const [,a,i]=w.dataset.k.split(":").map(Number);w.classList.toggle("done",!!far&&(a<far.ayah||(a===far.ayah&&i<=far.word)))});
+ rcRes.bad.forEach((e,i)=>{if(rcRes.off.has(i))return;const w=p.querySelector(`[data-k="${rc.s}:${e.location.ayah}:${rcWord(e.location)}"]`);if(w)w.classList.add("bad")})}
+function rcResults(){const o=$("rcOut");if(!o||!rcRes)return;const R=rcRes,L=R.bad.map((e,i)=>[e,i]).filter(x=>!R.off.has(x[1])),far=R.far;
+ o.innerHTML=!far?`<div class="grp"><h3>Nothing could be followed</h3><p>The app didn't recognise this passage in the audio. Move closer to the microphone, recite at a steady pace, and check that the surah and ayahs above are right.</p></div>`
+ :`<div class="grp"><h3>${L.length?`${L.length} ${L.length===1?"place":"places"} to listen to again`:"No mistakes noticed"}</h3><p>Followed up to ayah ${far.ayah}, word ${rcWord(far)}${far.ayah===rc.t&&rcWord(far)>=(rcV.at(-1)||{w:[]}).w.length?", the end of the passage":""}.${R.unsure?` ${R.unsure} ${R.unsure===1?"place was":"places were"} too unclear to judge.`:""}</p>${L.length?"":`<p class="note">${R.taj?"The checker can miss mistakes, so keep reciting to a teacher.":"Only the words were checked. Turn on tajwid above to check more."}</p>`}</div>`
+ +L.map(([e,i])=>{const v=rcV.find(x=>x.n===e.location.ayah),w=v&&v.w[rcWord(e.location)-1],k=kind(e.errorClass);return `<div class="fx"><span class="pa" lang="ar">${w?wordHTML(w):""}</span><b>${esc(k[0])}</b><p>${esc(k[1])} <span class="note">Ayah ${e.location.ayah}</span></p><div class="acts"><button class="pl" data-r="ref" data-i="${i}">${ic("play")}<span>Correct word</span></button><button class="pl" data-r="me" data-i="${i}">${ic("play")}<span>My voice</span></button><button class="pl" data-r="off" data-i="${i}">${ic("x")}<span>I read it correctly</span></button></div></div>`}).join("");
+ o.onclick=ev=>{const b=ev.target.closest("[data-r]");if(!b)return;const i=+b.dataset.i,e=R.bad[i];if(b.dataset.r==="ref")sayAt(rc.s,e.location.ayah,rcWord(e.location));if(b.dataset.r==="me")rcVoice(e.timeMs);if(b.dataset.r==="off"){R.off.add(i);rcResults();rcPaint()}}}
+/* play back the learner's own voice around one moment */
+let rcCtx=null,rcSrc=null;
+function rcVoice(ms){const P=rcRes.pcm;if(!P.length)return;wt++;wordAu.pause();const a=Math.max(0,ms-2600),b=ms+900,n=Math.round((b-a)*16),out=new Float32Array(n);for(const [t,p] of P){const at=Math.round((t-a)*16);if(at>=n||at+p.length<=0)continue;for(let i=Math.max(0,-at);i<p.length&&at+i<n;i++)out[at+i]=p[i]}
+ rcCtx=rcCtx||new AudioContext();rcCtx.resume();if(rcSrc)try{rcSrc.stop()}catch{}const bf=rcCtx.createBuffer(1,n,16000);bf.copyToChannel(out,0);rcSrc=rcCtx.createBufferSource();rcSrc.buffer=bf;rcSrc.connect(rcCtx.destination);rcSrc.start()}
+async function rcSelfTest(){const o=$("rcTestOut"),b=$("rcTest");b.disabled=true;const put=t=>{if($("rcTestOut"))$("rcTestOut").innerHTML=t};
+ try{if(!rcEng){put("Setting up the checker first…");if(!await rcLoad())throw new Error("Set up the checker first.")}
+  put("Fetching Al-Fatihah…");const A=await cached("a7_1",async()=>{const o={};(await pages("/recitations/7/by_chapter/1?fields=segments&per_page=300","audio_files")).forEach(f=>o[f.verse_key]={u:/^https?:/.test(f.url)?f.url:"https://verses.quran.com/"+f.url,s:(f.segments||[]).map(x=>x.map(Number))});return o},okAU),pcm=[];
+  for(let a=2;a<=7;a++){const r=await fetch(A["1:"+a].u);if(!r.ok)throw new Error("The recitation couldn't be fetched.");pcm.push(await decode16(await r.arrayBuffer()))}
+  const run=async L=>{const s=rcEng.startMemorization({surah:1,fromAyah:2,toAyah:7},{pronunciation:true}),m=new Map();s.subscribe(e=>{if(e.type==="checker")m.set(e.id,e)});for(const x of L)await feed(s,x);await s.end();s.dispose();return rcBad(m)};
+  put("Part 1 of 2: the complete recitation…");const good=await run(pcm);
+  put("Part 2 of 2: one word cut out…");const g=A["1:6"].s.find(x=>x[1]===2);if(!g||g.length<4)throw new Error("The word timings needed for part 2 are missing, so the test stopped.");const c=pcm[4],i=Math.round(g[2]*16),j=Math.round(g[3]*16),cut=new Float32Array(c.length-(j-i));cut.set(c.subarray(0,i));cut.set(c.subarray(j),i);const L=pcm.slice();L[4]=cut;const bad=await run(L),hit=bad.some(e=>e.location.ayah===6&&e.location.word===2);
+  put(`<b>Complete recitation:</b> ${good.length?`${good.length} false ${good.length===1?"warning":"warnings"} (${good.map(e=>esc(kind(e.errorClass)[0])+" at 1:"+e.location.ayah).join(", ")}).`:"no warnings, as it should be."}<br><b>Missing word in 1:6:</b> ${hit?"found.":bad.length?"something was flagged, but not at the right word.":"not found."}<br><b>${!good.length&&hit?"The checker is working on this device.":"The checker is not reliable enough here. Treat its results with caution."}</b>`)
+ }catch(e){put(esc(e.message&&e.message.length<90?e.message:"The test couldn't finish. Check your connection and try again."))}if($("rcTest"))$("rcTest").disabled=false}
+
+/* ---------- hifz ---------- */
+const HK="quranHifz";let hz={plan:null,items:{},weak:{},days:{}};try{hz=Object.assign(hz,JSON.parse(localStorage.getItem(HK)||"{}"))}catch{}
+for(const k of ["items","weak","days"])if(!isObj(hz[k]))hz[k]={};if(!isObj(hz.plan)||![hz.plan.s,hz.plan.f,hz.plan.t].every(x=>whole(x,1,286)))hz.plan=null;for(const k in hz.items)if(!isObj(hz.items[k]))delete hz.items[k];
+const hzSave=()=>{try{localStorage.setItem(HK,JSON.stringify(hz))}catch{toast("Your progress couldn't be saved here")}};
+const dayN=(d=new Date())=>Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5);
+const byKey=(a,b)=>{const [x,y]=a.split(":"),[p,q]=b.split(":");return x-p||y-q};
+const tick2=(k,n=1)=>{const d=dayN(),x=hz.days[d]=hz.days[d]||{n:0,r:0};x[k]+=n;for(const t of Object.keys(hz.days))if(+t<d-60)delete hz.days[t]};
+const addWeak=(s,a,i)=>{const w=hz.weak[s+":"+a]=hz.weak[s+":"+a]||{};w[i]=Math.min(5,(w[i]||0)+1)};
+function easeWeak(k){const w=hz.weak[k];if(!w)return;for(const i in w)if(--w[i]<=0)delete w[i];if(!Object.keys(w).length)delete hz.weak[k]}
+/* mistakes found in the Recite section on ayahs being memorised become weak words here */
+function hzFromCheck(s,L){let n=0;for(const [a,i] of L)if(hz.items[s+":"+a]){addWeak(s,a,i);n++}if(n)hzSave()}
+/* gaps in days between reviews. Capped at 30 so nothing goes a month without revision */
+const LADDER=[1,3,7,14,30];
+function nextGap(it,g){if(g==="again")return 1;if(!it.iv)return g==="easy"?3:1;if(g==="hard")return Math.max(1,Math.min(30,Math.round(it.iv*1.2)));const up=LADDER.find(x=>x>it.iv)||30;return g==="easy"?Math.min(30,LADDER.find(x=>x>up)||30):up}
+function rateAyah(k,g){const it=hz.items[k],iv=nextGap(it,g);it.iv=iv;it.due=dayN()+iv;it.n=(it.n||0)+1;if(g==="again")it.l=(it.l||0)+1;else if(g!=="hard")easeWeak(k);tick2("r");hzSave()}
+function hzJobs(){const d=dayN(),due=Object.keys(hz.items).filter(k=>hz.items[k].due<=d).sort(byKey);const recent=due.filter(k=>d-hz.items[k].add<=7),old=due.filter(k=>d-hz.items[k].add>7);let next=[];
+ if(hz.plan){const p=hz.plan;for(let a=p.f;a<=p.t;a++)if(!hz.items[p.s+":"+a])next.push(p.s+":"+a)}const did=(hz.days[d]||{n:0}).n;return{recent,old,left:next,today:hz.plan?next.slice(0,Math.max(0,hz.plan.per-did)):[],did}}
+const names=L=>{if(!L.length)return"";const m={};L.forEach(k=>{const [s,a]=k.split(":").map(Number);(m[s]=m[s]||[]).push(a)});return Object.keys(m).slice(0,3).map(s=>`${CH[s-1].n} ${m[s][0]}${m[s].length>1?" to "+m[s].at(-1):""}`).join(", ")+(Object.keys(m).length>3?" and more":"")};
+let hzRun=null;
+function drawHifz(){if(hzRun)return hzRun.draw();const o=$("vHifz"),J=hzJobs(),n=Object.keys(hz.items).length,wk=Object.values(hz.weak).reduce((a,w)=>a+Object.keys(w).length,0),p=hz.plan;
+ let row=0;for(let d=dayN();;d--){if(hz.days[d]&&(hz.days[d].n||hz.days[d].r))row++;else if(d!==dayN())break}
+ const job=(t,sub,id,on,lab)=>`<div class="job"><span class="mid">${t}<small>${sub}</small></span>${on?`<button class="btn ${id==="new"?"main":""}" data-h="${id}">${lab}</button>`:""}</div>`;
+ o.innerHTML=`<h1>Hifz</h1><p class="lead">A little new each day, tested from memory, with revision timed so it stays.</p>
+ ${p?`<div class="grp"><h3>Today</h3>
+ ${job("Recent revision",J.recent.length?`Sabqi: ${esc(names(J.recent))}`:"Sabqi: nothing due","recent",J.recent.length,"Revise "+J.recent.length)}
+ ${job("Older revision",J.old.length?`Manzil: ${esc(names(J.old))}`:"Manzil: nothing due","old",J.old.length,"Revise "+J.old.length)}
+ ${job("New lesson",J.today.length?`Sabaq: ${esc(names(J.today))}`:J.left.length?"Sabaq: done for today, well done":"Sabaq: this plan is complete. Choose what comes next.","new",J.today.length,"Learn "+J.today.length)}
+ ${J.recent.length+J.old.length&&J.today.length?'<p class="note">Revise first, then take the new lesson.</p>':""}</div>
+ <div class="grp"><div class="nums"><div><b>${n}</b><span>ayahs memorised</span></div><div><b>${wk}</b><span>words to strengthen</span></div><div><b>${row}</b><span>${row===1?"day":"days"} in a row</span></div></div></div>`:""}
+ <details class="grp" ${p?"":"open"}><summary>${p?"Change my plan":"Set up your plan"}</summary><div class="trio"><label>Surah<select id="hS">${surahOpts(p?p.s:cur||114)}</select></label><label>From<input type="number" inputmode="numeric" id="hF" min="1" value="${p?p.f:1}"></label><label>To<input type="number" inputmode="numeric" id="hT" min="1" value="${p?p.t:CH[(cur||114)-1].v}"></label></div>
+ <label>New ayahs each day<select id="hP">${[1,2,3,5,7,10].map(x=>`<option ${x===(p?p.per:3)?"selected":""}>${x}</option>`).join("")}</select></label><p class="note">Start small. A steady amount you can revise is better than a large one you lose.</p><button class="btn main" id="hGo">${p?"Update plan":"Start this plan"}</button></details>
+ <details class="grp"><summary>Add what I already know</summary><p class="note">These ayahs go straight into revision, spread over the coming week.</p><div class="trio"><label>Surah<select id="kS">${surahOpts(114)}</select></label><label>From<input type="number" inputmode="numeric" id="kF" min="1" value="1"></label><label>To<input type="number" inputmode="numeric" id="kT" min="1" value="${CH[113].v}"></label></div><button class="btn" id="kGo">Add to revision</button></details>
+ <details class="grp"><summary>How this method works</summary><ul><li><b>Listen before you memorise.</b> Mistakes learned early are hard to undo, so each ayah starts with a reciter.</li><li><b>Test yourself.</b> Words fade away in steps and you recall them. A 2013 review of ten study techniques by Dunlosky and colleagues rated self-testing and spaced practice highest, and rereading low.</li><li><b>Space your revision.</b> Each ayah returns after 1, 3, 7, 14 and then 30 days. If you forget it, you try again in the same session and it returns tomorrow.</li><li><b>Join the ayahs.</b> You link each new ayah to the ones before it.</li><li><b>Sabaq, sabqi, manzil.</b> New lesson, recent revision and older revision, as in many hifz schools.</li></ul><p class="note">The exact gaps are this app's choice, not a fixed rule. Keep to one mushaf and recite to a teacher regularly.</p></details>
+ <details class="grp"><summary>Back up my progress</summary><p class="note">Progress is kept in this browser only. Save a copy before you change phone, clear your browser or replace this file.</p><div class="two"><button class="btn" id="bSave">Save a copy</button><label class="btn" for="bLoad">Restore a copy</label></div><input type="file" id="bLoad" accept=".json,application/json" hidden></details>`;
+ o.onclick=e=>{const b=e.target.closest("[data-h]");if(!b)return;const k=b.dataset.h;k==="new"?learn(J.today):review(J[k])};
+ const fix=(s,f,t)=>()=>{$(f).value=1;$(t).value=CH[$(s).value-1].v};$("hS").onchange=fix("hS","hF","hT");$("kS").onchange=fix("kS","kF","kT");
+ const rng=(s,f,t)=>{const S1=+$(s).value,m=CH[S1-1].v,a=clampN($(f).value,1,m);return[S1,a,clampN($(t).value,a,m)]};
+ $("hGo").onclick=()=>{const [s,f,t]=rng("hS","hF","hT");hz.plan={s,f,t,per:+$("hP").value};hzSave();drawHifz();toast("Plan saved")};
+ $("kGo").onclick=()=>{const [s,f,t]=rng("kS","kF","kT"),d=dayN();let c=0;for(let a=f;a<=t;a++)if(!hz.items[s+":"+a]){hz.items[s+":"+a]={add:d-8,iv:7,due:d+(c++%7),n:0};}hzSave();drawHifz();toast(c?`${c} ayahs added to revision`:"Those ayahs are already there")};
+ $("bSave").onclick=()=>{const l=document.createElement("a");l.href=URL.createObjectURL(new Blob([JSON.stringify({app:"quran-reader-hifz",v:1,hz})],{type:"application/json"}));l.download="hifz-progress.json";document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(l.href),60000)};
+ $("bLoad").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{const j=JSON.parse(await f.text());if(j.app!=="quran-reader-hifz"||!j.hz||typeof j.hz.items!=="object")throw 0;hz=cleanHz(j.hz);hzSave();drawHifz();toast("Progress restored")}catch{toast("That file isn't a saved hifz copy")}}}
+const weakMark=(s,a)=>i=>hz.weak[s+":"+a]&&hz.weak[s+":"+a][i+1]?"weak":"";
+/* taps inside a practice page: a hidden word is shown and remembered as weak; a visible one is spoken */
+function pageTap(onPeek){return e=>{const w=e.target.closest(".w");if(!w)return;const [s,a,i]=w.dataset.k.split(":").map(Number);if(w.classList.contains("hid")||w.classList.contains("hint")){const v=hzRun&&hzRun.text(s,a);if(v)w.innerHTML=wordHTML(v.w[i-1]);w.classList.remove("hid","hint");w.removeAttribute("aria-label");addWeak(s,a,i);hzSave();w.classList.add("weak");onPeek(s,a,i)}else sayAt(s,a,i)}}
+/* after a step changes, reading and keyboard focus start at its heading */
+const toHead=()=>{const h=$(view==="hifz"?"vHifz":"vRecite").querySelector("h1");if(h){h.tabIndex=-1;h.focus({preventScroll:true})}};
+const quit=()=>{clipStop();hzRun=null;drawHifz();toHead();scrollTo({top:0,behavior:"instant"})};
+/* fading: which words are hidden at each level */
+const FADE=[["Some words hidden",i=>i%3===1?"hid":""],["Most words hidden",i=>i%3?"hid":""],["First letters only",()=>"hint"],["From memory",()=>"hid"]];
+async function learn(keys){if(!keys.length)return;const L=keys.map(k=>k.split(":").map(Number)),s=L[0][0];let V,U,E;$("vHifz").innerHTML='<p class="msg">Loading…</p>';
+ try{[V,U,E]=await Promise.all([getSurah(s),getTrans(S.ur,s),getTrans(S.en,s)])}catch(e){fail($("vHifz"),()=>learn(keys),e);return}
+ let i=0,st=0,reads=0,peeks=0;const N=()=>L[i][1];
+ /* stages: 0 listen, 1 read, 2-5 fade, 6 join (from the second ayah) */
+ const go=d=>{clipStop();st+=d;peeks=0;reads=0;if(st>6||(st===6&&i===0)){if(i<L.length-1){i++;st=0}else return done()}hzRun.draw();toHead();scrollTo({top:0,behavior:"instant"})};
+ const done=()=>{const d=dayN();keys.forEach(k=>{hz.items[k]={add:d,iv:0,due:d+1,n:0}});tick2("n",keys.length);hzSave();hzRun={text:(a,b)=>V[b-1],draw(){$("vHifz").innerHTML=`<h1>Lesson finished</h1><p class="lead">${esc(CH[s-1].n)} ${L[0][1]}${L.length>1?" to "+L.at(-1)[1]:""} comes back for revision tomorrow.</p><div class="grp"><p>Recite the whole lesson once more from memory, ideally in your next prayer.</p><button class="btn main big" id="lChk">Check it with the microphone</button><button class="btn" id="lEnd">Back to Hifz</button></div>`;$("vHifz").onclick=null;$("lEnd").onclick=quit;$("lChk").onclick=()=>{hzRun=null;rc.s=s;rc.f=L[0][1];rc.t=L.at(-1)[1];rc.hide=true;rcRes=null;show("recite")}}};hzRun.draw();toHead()};
+ hzRun={text:(a,b)=>V[b-1],draw(){const a=N(),v=V[a-1],k=s+":"+a,o=$("vHifz"),join=st===6,F=FADE[st-2];
+  const title=st===0?"Listen":st===1?"Read aloud":join?"Join the ayahs":F[0],help=st===0?"Follow each word with your eyes. Listen three times before you recite.":st===1?"Recite it five times while looking. Copy the reciter's sounds and pauses.":join?`Recite from ayah ${L[0][1]} to ${a} without stopping. Tap a word only if you are stuck.`:"Recite it aloud. Tap a hidden word only if you are stuck.";
+  const pg=join?L.slice(0,i+1).map(x=>wordsHTML(s,V[x[1]-1],()=>"hid",weakMark(s,x[1]))).join(""):wordsHTML(s,v,F?F[1]:()=>"",weakMark(s,a));
+  o.innerHTML=`<div class="crumb"><span class="note">${esc(CH[s-1].n)}, ayah ${a}. ${i+1} of ${L.length} in this lesson</span><button class="pl" id="lQ">${ic("x")}<span>Leave</span></button></div><div class="steps" role="img" aria-label="Step ${st+1} of ${i?7:6}">${Array.from({length:i?7:6},(_,j)=>`<i class="${j<=st?"on":""}"></i>`).join("")}</div>
+  <h1>${title}</h1><p class="lead">${help}</p><div class="page ${S.taj?"tj":""}" id="hPg" lang="ar">${pg}</div>
+  ${st<2?`<div class="grp"><p class="ur" lang="ur">${esc(U[k])}</p><p class="en">${esc(E[k])}</p></div>`:""}
+  <div class="grp">${st===0?`<button class="btn main big" id="l3">${ic("play")}Play it 3 times</button><button class="btn big" id="lN">Next: read aloud</button>`:st===1?`<button class="btn main big" id="lR">I read it (${reads} of 5)</button><div class="two"><button class="btn" id="l1">${ic("play")}Hear it</button><button class="btn" id="lN">Next</button></div>`
+  :`<button class="btn main big" id="lN">I recited it</button><div class="two"><button class="btn" id="l1">${ic("play")}Hear it</button><button class="btn" id="lB">Go back a step</button></div><p class="note" id="lP" role="status"></p>`}</div>`;
+  o.onclick=null;$("hPg").onclick=pageTap(()=>{peeks++;$("lP")&&($("lP").textContent=peeks>2?"That's fine. Go back a step and read it a few more times, then try again.":"Noted. This word will be marked until you know it.")});
+  $("lQ").onclick=quit;$("lN").onclick=()=>go(1);if($("lB"))$("lB").onclick=()=>go(-1);if($("l1"))$("l1").onclick=()=>clip($("hPg"),s,a,1);if($("l3"))$("l3").onclick=()=>clip($("hPg"),s,a,3);
+  if($("lR"))$("lR").onclick=()=>{if(++reads>=5)go(1);else $("lR").textContent=`I read it (${reads} of 5)`}}};hzRun.draw();toHead();scrollTo({top:0,behavior:"instant"})}
+async function review(keys){if(!keys.length)return;const Q=keys.slice(),tot=Q.length,VV={},again=new Set();let done=0;
+ const step=async()=>{clipStop();if(!Q.length){hzRun={text:()=>null,draw(){$("vHifz").innerHTML=`<h1>Revision finished</h1><p class="lead">${done} ${done===1?"ayah":"ayahs"} revised. The next ones are already scheduled.</p><button class="btn main big" id="vE">Back to Hifz</button>`;$("vHifz").onclick=null;$("vE").onclick=quit}};hzRun.draw();toHead();return}
+  const k=Q[0],[s,a]=k.split(":").map(Number);try{VV[s]=VV[s]||await getSurah(s)}catch(e){hzRun={text:()=>null,draw(){fail($("vHifz"),step,e)}};hzRun.draw();return}let peeks=0;
+  hzRun={text:(x,b)=>VV[x][b-1],draw(){const v=VV[s][a-1],pr=a>1?VV[s][a-2]:null,it=hz.items[k],o=$("vHifz"),lab=g=>{const d=nextGap(it,g);return g==="again"?"again today":again.has(k)||d===1?"tomorrow":`in ${d} days`};
+   o.innerHTML=`<div class="crumb"><span class="note">${again.has(k)?"Once more":`${done+1} of ${tot}`}</span><button class="pl" id="vQ">${ic("x")}<span>Leave</span></button></div><h1>${esc(CH[s-1].n)}, ayah ${a}</h1><p class="lead">${pr?"The ayah before ends like this. Recite what comes next.":"This is the first ayah. Recite it from memory."}</p>
+   ${pr?`<div class="page" lang="ar" style="font-size:26px;padding:6px 16px" id="vCue">${pr.w.slice(-4).map(w=>wordHTML(w)).join(" ")} <span class="end">${esc(pr.e)}</span></div>`:""}
+   <div class="page ${S.taj?"tj":""}" id="hPg" lang="ar">${wordsHTML(s,v,()=>"hid",weakMark(s,a))}</div>
+   <div class="two" style="margin-bottom:14px"><button class="btn" id="vS">Show the ayah</button><button class="btn" id="vH">${ic("play")}Hear it</button></div>
+   <div class="grp"><h3>How did it go?</h3><p class="note" id="vA" role="status"></p><div class="rate">${[["again","Forgot"],["hard","Hard"],["good","Good"],["easy","Easy"]].map(([g,t])=>`<button class="btn" data-g="${g}">${t}<small>${lab(g)}</small></button>`).join("")}</div><button class="btn" id="vM">Check it with the microphone</button></div>`;
+   $("hPg").onclick=pageTap(()=>{peeks++;$("vA").textContent=peeks===1?"You looked at 1 word. Hard may be the honest choice.":`You looked at ${peeks} words. Forgot may be the honest choice.`;o.querySelectorAll("[data-g]").forEach(b=>b.classList.toggle("tip",b.dataset.g===(peeks===1?"hard":"again")))});const rev=()=>$("hPg").querySelectorAll(".hid").forEach(w=>w.classList.remove("hid"));
+   $("vS").onclick=rev;$("vH").onclick=()=>{rev();clip($("hPg"),s,a,1)};$("vQ").onclick=quit;$("vM").onclick=()=>{hzRun=null;rc.s=s;rc.f=rc.t=a;rc.hide=true;rcRes=null;show("recite")};
+   o.onclick=e=>{const b=e.target.closest("[data-g]");if(!b)return;const g=b.dataset.g;Q.shift();if(!again.has(k)){rateAyah(k,g);done++}if(g==="again"){again.add(k);Q.push(k)}step();scrollTo({top:0,behavior:"instant"})}}};hzRun.draw();toHead()};step()}
+
+/* ---------- sources ---------- */
+const ext=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
+function openSrc(){document.querySelectorAll("dialog[open]").forEach(d=>d.close());
+ const li=(L,on)=>`<ul class="src">${L.map(([i,n])=>`<li><span>${esc(n)}</span>${i===on?"<em>In use</em>":""}</li>`).join("")}</ul>`;
+ $("srcOut").innerHTML=`<div class="grp"><h3>How it reaches you</h3><p>The text, translations, tafsir and audio are delivered by ${ext("https://quran.com","Quran.com")}. The original sources are listed below.</p></div>
+<div class="grp"><h3>Arabic text</h3><p>King Fahd Complex for the Printing of the Holy Quran, Madinah. This is the Madinah Mushaf in the reading of Hafs from Asim.</p>
+<p>On 23 December 2026 all 77,429 words were compared with the ${ext("https://tanzil.net","Tanzil")} text. Apart from pause marks and spelling style, five words are written differently because the two editions differ: 2:72, 12:39, 12:41, 17:7 and 52:37.</p>
+<p>The app checks each surah against that copy every time it opens, and holds it back if anything has changed.</p></div>
+<div class="grp"><h3>Urdu translations</h3>${li(UR,S.ur)}<p class="note">Four typing errors in the Jalandhari copy were corrected: 6:44, 18:110, 21:108 and 67:3.</p></div>
+<div class="grp"><h3>English translations</h3>${li(EN,S.en)}</div>
+<div class="grp"><h3>Tafsir</h3>${li(TAF.map(t=>[t[0],t[1]+", "+t[2]]),S.taf)}</div>
+<div class="grp"><h3>Recitation</h3>${li(RECITERS,S.rec)}<p class="note">Some recordings come from the ${ext("https://everyayah.com","EveryAyah")} collection, hosted by ${ext("https://quranicaudio.com","QuranicAudio")}.</p></div>
+<div class="grp"><h3>Spoken translations</h3><ul class="src"><li><span>Urdu, read by Shamshad Ali Khan</span>${S.tra==="ur"?"<em>In use</em>":""}</li><li><span>Urdu word by word, by Farhat Hashmi</span>${S.tra==="uw"?"<em>In use</em>":""}</li><li><span>English, Saheeh International, read by Ibrahim Walk</span>${S.tra==="en"?"<em>In use</em>":""}</li></ul><p class="note">From the ${ext("https://everyayah.com","EveryAyah")} collection. The spoken wording can differ from the translation shown on screen.</p></div>
+<div class="grp"><h3>Recitation checker</h3><p>${ext("https://tilawa.dev","Tilawa")} 2.5.1, open source under the MIT licence. It runs on your device and its usage statistics are switched off. Its makers say to treat its warnings as prompts, not verdicts.</p></div>
+<div class="grp"><h3>Topic search</h3><p>Ranks ayahs by the words in the translations you have chosen and a list of ${T_.length} topics written for this app. The key ayahs for each topic were chosen for this app and have not been reviewed by a scholar. Meaning search uses ${ext("https://huggingface.co/minishlab/potion-base-8M","Model2Vec potion-base-8M")}, open source under the MIT licence. It runs on your device and only finds ayahs. It does not write answers. Closer reading, if you switch it on, uses ${ext("https://huggingface.co/Xenova/ms-marco-MiniLM-L-6-v2","ms-marco-MiniLM-L-6-v2")} with ${ext("https://github.com/huggingface/transformers.js","Transformers.js")} (Apache 2.0 licence), also on your device.</p></div>
+<div class="grp"><h3>Hifz method</h3><p>Self-testing and spaced practice follow Dunlosky and colleagues, "Improving Students' Learning With Effective Learning Techniques" (2013). The review gaps and steps were chosen for this app.</p></div>
+<div class="grp"><h3>Word meanings and word audio</h3><p>Both come from Quran.com, which does not name a scholar for the word meanings. The reciter of the single words has not been identified. 280 words have no separate Urdu meaning.</p><p class="note">Word meanings are short glosses. Use the full translation and tafsir for the meaning in context.</p></div>
+<div class="grp"><h3>Tajwid</h3><p>Colours come from Quran.com's markup and appear only where this app's own rule check agrees. The explanations in the guide were written for this app and have not been reviewed by a qualified teacher.</p></div>
+<div class="grp"><h3>Privacy</h3><p>There are no accounts, adverts or trackers. Your bookmarks, Hifz plan, typed searches and recitation stay on this device. If you ask by voice, your browser turns the speech into text, usually by sending the recording to the company that makes it, such as Google. The services that supply the text, sound and fonts can see which surah, ayah or word is being loaded, as with any website.</p></div>
+<div class="grp"><h3>Permissions</h3><p>Content from Quran.com is covered by the ${ext("https://api-docs.quran.foundation/legal/developer-terms/","Quran Foundation's developer terms")}, which limit how long copies may be kept and passed on. Please don't share the offline file. </p><p>Translations, tafsirs and recordings belong to their authors, publishers and reciters. Check their terms before sharing this app publicly.</p></div>`;
+ open("dSrc");$("dSrc").scrollTop=0}
+
+const dk=matchMedia("(prefers-color-scheme:dark)");
+function look(){document.documentElement.dataset.theme=S.theme==="auto"?(dk.matches?"dark":"light"):S.theme;document.documentElement.style.setProperty("--ar",S.ar+"px");document.documentElement.style.setProperty("--tx",S.tx/100);document.querySelector("meta[name=theme-color]").content=document.body.dataset.sec==="home"?getComputedStyle(document.documentElement).getPropertyValue("--lapis").trim():document.documentElement.dataset.theme==="dark"?"#0d1430":"#f9fafe"}
+dk.addEventListener("change",look);
+let tt;function toast(s){const t=$("toast");t.textContent=s;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3000)}
+if(document.fonts)document.fonts.addEventListener("loadingdone",()=>{if(cur&&S.ay>1&&!playing&&Date.now()<openedAt+6000&&!moved)jump(S.ay);if(!pop.hidden&&sel)place()});
+["wheel","touchmove","keydown"].forEach(x=>addEventListener(x,()=>moved=true,{passive:true}));
+/* ---------- asking by voice: the browser's own speech recognition, in English or Urdu ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition,VL={en:["en-GB","Listening… ask your question in English."],ur:["ur-PK","سن رہا ہے… اپنا سوال اردو میں پوچھیں۔"]};
+const VERR={"not-allowed":"The microphone is blocked for this site. In Chrome, tap the icon beside the web address, open Permissions and allow Microphone.","service-not-allowed":"This browser doesn't allow voice search here. Please open the app in Chrome.","no-speech":"Nothing was heard. Tap the microphone and try again.","audio-capture":"No microphone could be used. Another app may be using it.",network:"Voice search needs the internet. Check your connection, or type your question.","language-not-supported":"This browser can't recognise that language. Please type your question."};
+const VNOTE="Your browser turns speech into text, usually by sending the recording to the company that makes it, such as Google.";
+let vr=null;
+function voiceUI(t,ur){const b=$("mic");if(!b)return;b.classList.toggle("on",!!vr);b.setAttribute("aria-label",vr?"Stop listening":"Ask by voice");b.innerHTML=ic(vr?"x":"mic");const o=$("vs");o.textContent=t;o.dir=ur?"rtl":"ltr";o.lang=ur?"ur":"en";$("vl").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.l===S.vl))}
+function voiceStop(){const r=vr;if(!r)return;vr=null;try{r.abort()}catch{}voiceUI("")}
+function voiceStart(){if(vr){const r=vr;try{r.stop()}catch{voiceStop()}return}
+ wt++;wordAu.pause();const ur=S.vl==="ur",r=new SR();let said="",err="";r.lang=VL[S.vl][0];r.interimResults=true;r.continuous=false;r.maxAlternatives=1;vr=r;
+ r.onresult=e=>{if(vr!==r)return;const x=e.results[e.results.length-1];said=x[0].transcript.trim();if(said)voiceUI(said,ur)};
+ r.onerror=e=>{if(vr===r&&e.error!=="aborted")err=e.error};
+ r.onend=()=>{if(vr!==r)return;vr=null;if(!said){voiceUI(VERR[err||"no-speech"]||"Voice search didn't work this time. Please try again or type your question.");return}
+  S.vok=true;save();voiceUI("");$("q").value=said.replace(/[?؟.۔!]+$/,"");shown=30;askN=10;clearTimeout(qt);if(mode==="word"&&said.split(/\s+/).length>2)setMode("ask");else search();scrollTo({top:0,behavior:"instant"})};
+ try{r.start();voiceUI(VL[S.vl][1],ur)}catch{vr=null;voiceUI(VERR["service-not-allowed"])}}
+function clearSearch(){voiceStop();clearTimeout(qt);askT++;$("q").value="";shown=30;askN=10;yS=0;voiceUI(SR&&!S.vok?VNOTE:"");search();scrollTo({top:0,behavior:"instant"});if(!phone)$("q").focus({preventScroll:true})}
+$("clr").onclick=clearSearch;
+if(SR){$("mic").onclick=voiceStart;$("vl").onclick=e=>{const b=e.target.closest("[data-l]");if(!b)return;voiceStop();S.vl=b.dataset.l;save();voiceUI(S.vok?"":VNOTE)};document.addEventListener("visibilitychange",()=>{if(document.hidden)voiceStop()});voiceUI(S.vok?"":VNOTE)}else{$("mic").hidden=$("vl").hidden=true}
+
+/* ---------- opening page ---------- */
+const petal=(a,b,w)=>`M0 ${-a}C${w} ${-(a+(b-a)*.25)} ${w*.95} ${-(a+(b-a)*.62)} 0 ${-b}C${-w*.95} ${-(a+(b-a)*.62)} ${-w} ${-(a+(b-a)*.25)} 0 ${-a}Z`;
+const ring=(n,d,att,off=0)=>Array.from({length:n},(_,i)=>`<path d="${d}" transform="rotate(${360/n*(i+off)})" ${att}/>`).join("");
+const SHAM=`<svg viewBox="-150 -150 300 300" aria-hidden="true"><g class="r1">${Array.from({length:32},(_,i)=>`<g transform="rotate(${11.25*i})"><path d="M0 -122V${i%2?-134:-141}" stroke="#f0cd7c" stroke-width="1.4"/><circle cy="${i%2?-136:-144}" r="${i%2?1.8:2.8}" fill="#f0cd7c"/></g>`).join("")}${ring(16,petal(70,126,17),'fill="#f0cd7c"')}${ring(16,petal(76,118,11.5),'fill="#1d3686"')}${ring(16,petal(84,107,5),'fill="#fff"')}</g><g class="r2">${ring(16,petal(62,99,11),'fill="#0b7a7c" stroke="#f0cd7c" stroke-width="1.6"',.5)}${ring(16,petal(68,88,4.2),'fill="#f7e6b8"',.5)}<circle r="73" fill="#f0cd7c"/><circle r="69" fill="#1d3686"/>${ring(32,petal(57,67,3),'fill="#f0cd7c"')}<circle r="57" fill="#f0cd7c"/><circle r="54.500" fill="#fdf6e3"/></g></svg>`;
+const ARCH='<svg class="arch" viewBox="0 0 160 212" preserveAspectRatio="none" aria-hidden="true"><path d="M2 210V66C2 38 44 32 80 3c36 29 78 35 78 63v144z"/><path d="M8 204V69c0-24 39-30 72-57 33 27 72 33 72 57v135z"/></svg>';
+function drawHome(){const J=hzJobs(),due=J.recent.length+J.old.length,has=Object.keys(hz.items).length||hz.plan,c=CH[S.ch-1],pl=n=>n+" ayah"+(n===1?"":"s");
+ const D=[["read","book","Read","All 114 surahs with Urdu, English, tafsir and recitation",c?(S.ch>1||S.ay>1?`Continue at ${c.n}, ayah ${S.ay}`:"Begin with "+c.n):""],
+  ["search","search","Search","Ask what the Quran says about any topic, or find a word","English, Urdu or Arabic"],
+  ["recite","mic","Recite","Recite aloud and have your words and tajwid checked",rc.ready===rc.tier?"Checker is ready":"Needs a one-time download"],
+  ["hifz","mark","Hifz","Memorise in small steps, with revision planned for you",due?pl(due)+" to revise today":J.today.length?pl(J.today.length)+" to learn today":has?"Nothing due today":"Start your plan"]];
+ $("home").innerHTML=`<div class="sham">${SHAM}<b lang="ar">القرآن<br>الكريم</b></div><h1>My Quran App</h1><p class="sub">Read, search, recite and memorise</p><nav class="doors" aria-label="Sections">${D.map(([v,i,t,x,s])=>`<button class="door" data-v="${v}">${ARCH}${ic(i)}<strong>${t}</strong><span>${x}</span><em>${esc(s)}</em></button>`).join("")}</nav>`}
+$("home").onclick=e=>{const b=e.target.closest("[data-v]");if(b)show(b.dataset.v)};
+const SECS=["read","search","recite","hifz"],secOf=()=>{const h=location.hash.slice(1);return SECS.includes(h)?h:"home"};
+/* the phone's Back button returns to the opening page before it leaves the app */
+addEventListener("popstate",()=>{document.querySelectorAll("dialog[open]").forEach(d=>d.close());show(secOf(),true)});
+$("goHome").onclick=()=>{if(history.state&&history.state.in)history.back();else show("home")};
+
+/* ---------- installing as an app (only from a web address, not from a saved file) ---------- */
+if(location.protocol.startsWith("http")&&!MADE){{const l=document.createElement("link");l.rel="manifest";l.href="manifest.json";document.head.append(l)}
+ if(navigator.serviceWorker)navigator.serviceWorker.register("sw.js").catch(()=>{});
+ addEventListener("beforeinstallprompt",e=>{e.preventDefault();inst=e;if($("dSet").open&&!busy)drawSet()});
+ addEventListener("appinstalled",()=>{inst=null;toast("My Quran App is installed");if($("dSet").open&&!busy)drawSet()})}
+drawHome();{const v=secOf();if(v!=="home"){if(!history.state&&history.length===1)try{history.replaceState(null,"",location.pathname+location.search);history.pushState({in:1},"","#"+v)}catch{}show(v,true)}}look();setHH();load(S.ch,S.ay);
+</script>
+</body>
+</html>

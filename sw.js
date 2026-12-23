@@ -1,0 +1,40 @@
+/* Lets the installed app open without internet. The newest version is always tried first. */
+const C = "quran-app-5", F = "quran-fonts-2", LIB = "quran-lib-2";
+const SHELL = ["./", "manifest.json", "icon-192.png"];
+self.addEventListener("install", e => e.waitUntil(
+  caches.open(C).then(c => c.addAll(SHELL.map(u => new Request(u, {cache: "reload"})))).then(() => self.skipWaiting())));
+self.addEventListener("activate", e => e.waitUntil(
+  caches.keys().then(k => Promise.all(k.filter(x => x.startsWith("quran-") && x !== C && x !== F && x !== LIB).map(x => caches.delete(x)))).then(() => self.clients.claim())));
+async function page(e) {
+  const c = await caches.open(C), old = await c.match("./");
+  const net = fetch("./", {cache: "no-cache"}).then(async r => { if (r.ok) await c.put("./", r.clone()); return r; });
+  e.waitUntil(net.catch(() => {}));
+  if (!old) return net;
+  const slow = new Promise(r => setTimeout(() => r(old), 4000));
+  return Promise.race([net.then(r => r.ok ? r : old, () => old), slow]);
+}
+/* icon and app details: saved copy at once, refreshed quietly for next time */
+async function asset(e) {
+  const c = await caches.open(C), old = await c.match(e.request);
+  const net = fetch(e.request.url, {cache: "no-cache"}).then(async r => { if (r.ok) await c.put(e.request, r.clone()); return r; });
+  e.waitUntil(net.catch(() => {}));
+  return old || net;
+}
+async function font(e, box = F) {
+  const req = e.request, c = await caches.open(box), old = await c.match(req);
+  const net = () => fetch(req).then(r => { if (r.ok) e.waitUntil(c.put(req, r.clone()).catch(() => {})); return r; });
+  if (!old) return net();
+  if (req.url.startsWith("https://fonts.googleapis.com/")) e.waitUntil(net().catch(() => {}));
+  return old;
+}
+self.addEventListener("fetch", e => {
+  if (e.request.method !== "GET") return;
+  const u = new URL(e.request.url);
+  if (e.request.mode === "navigate") {
+    const home = new URL("./", self.location).pathname;
+    if (u.origin === location.origin && (u.pathname === home || u.pathname === home + "index.html")) e.respondWith(page(e));
+  } else if (u.host === "fonts.googleapis.com" || u.host === "fonts.gstatic.com") e.respondWith(font(e));
+  else if (u.host === "cdn.jsdelivr.net" && u.pathname.startsWith("/npm/@huggingface/transformers@")) e.respondWith(font(e, LIB));
+  else if (u.origin === location.origin && SHELL.some(x => x !== "./" && u.pathname.endsWith("/" + x)))
+    e.respondWith(asset(e));
+});
