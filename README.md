@@ -12,7 +12,7 @@ A web app for reading, searching, reciting and memorising the Quran. It works in
 - **Search:** ask about a topic, by typing or by voice in English or Urdu, or find a word, every place it comes, and all words from the same Arabic root
 - **Recite:** checks your recitation on your own device. Treat its warnings as prompts, not verdicts
 - **Hifz:** a memorisation plan with daily revision, hands-free revision, a weak-word drill and warnings about similar ayahs
-- **Prayer times and Qibla:** twelve methods, Hanafi or Shafi'i Asr, rules for short summer nights, jama'ah times you type in, a month timetable, and a Qibla compass that warns when it is unsteady and can be set by the sun. No adhan or reminders
+- **Prayer times and Qibla:** twelve methods, Hanafi or Shafi'i Asr, rules for short summer nights, a month timetable, and a Qibla compass that is calibrated before use, warns when it is unsteady and can be set by the sun. No adhan or reminders
 
 ## Text and sources
 
@@ -26,7 +26,7 @@ Prayer times are worked out on the device from the sun's position. Follow your m
 
 ## Privacy
 
-No accounts, adverts or trackers. Your location, saved ayahs, notes, the Hifz and khatm plans, typed searches and recitation stay on your device. Voice search uses the browser's own speech recognition, which usually sends the recording to the browser's maker, such as Google.
+No accounts, adverts or trackers. Your location, saved ayahs, notes, the Hifz and khatm plans, typed searches and recitation stay on your device. A backup file you save includes your place for prayer times. Voice search uses the browser's own speech recognition, which usually sends the recording to the browser's maker, such as Google.
 
 ## Files
 
@@ -34,6 +34,8 @@ No accounts, adverts or trackers. Your location, saved ayahs, notes, the Hifz an
 |---|---|
 | `index.html` | The whole app |
 | `manifest.json`, `sw.js`, `icon-*.png` | Let it be installed and opened without internet. Only surahs already opened or saved are available offline |
+
+The Send feedback button in Settings, About appears once an address is put in the `feedback-to` line near the top of `index.html`. Anyone can read that address in the file.
 
 Please don't add Hifz backups or the offline file to this repository.
 
