@@ -6,20 +6,22 @@ A web app for reading, searching, reciting and memorising the Quran. It works in
 
 ## What it does
 
-- **Read:** all 114 surahs, word by word, with 8 Urdu (one in Roman Urdu) and 6 English translations, a word-by-word view with the meaning under each word, a 15-line Mushaf page view, page, hizb and ruku markers, auto-scroll, tafsir, tajwid colours for all rules or one at a time, 12 reciters, optional transliteration, dark and warm paper themes, and buttons to jump to the start, end or any ayah
+- **Read:** all 114 surahs, word by word, with 8 Urdu (one in Roman Urdu) and 6 English translations, a word-by-word view with the meaning under each word, a 15-line Mushaf page view, page, hizb and ruku markers, auto-scroll, tafsir, tajwid colours for all rules or one at a time, bars that slide away on phones, 12 reciters, optional transliteration, dark and warm paper themes, and buttons to jump to the start, end or any ayah
 - **Listen:** lock screen and headphone controls, repeat a range, sleep timer, carry on to the next surah
-- **Keep:** saved ayahs with private notes and tags, copy or share an ayah as text or a picture, a khatm plan, lists of daily and Friday passages, juz, Rabbana duas and sajdah ayahs
+- **Keep:** saved ayahs with private notes and tags, copy or share an ayah as text or a picture, a khatm plan, a list of juz
 - **Search:** ask about a topic, by typing or by voice in English or Urdu, or find a word, every place it comes, and all words from the same Arabic root
 - **Recite:** checks your recitation on your own device. Treat its warnings as prompts, not verdicts
 - **Hifz:** a memorisation plan with daily revision, hands-free revision, a weak-word drill and warnings about similar ayahs
+- **Daily and duas:** Al-Kahf for Friday, Ayat al-Kursi and other passages people read often, the Rabbana duas and the sajdah ayahs
 - **Learn Arabic:** the 500 most common words of the Quran, 5 to 10 a day, with sound, meanings, real ayahs and spaced revision
 - **Prayer times and Qibla:** twelve methods, Hanafi or Shafi'i Asr, rules for short summer nights, a month timetable, and a Qibla compass that is calibrated before use, warns when it is unsteady and can be set by the sun. Today's times open from any section. No adhan or reminders
+- **Offline file:** Settings can make one HTML file with the text, translations and tafsirs, for your own use. Please don't share it
 
 ## Text and sources
 
 The Arabic is the King Fahd Complex text in the reading of Hafs from Asim, supplied by Quran.com. Each surah, and the copy used for search results, is checked against a stored fingerprint before it is shown. Full credits are in the app under Settings, Sources.
 
-Arabic roots come from the [Quranic Arabic Corpus](https://corpus.quran.com) 0.4, copyright 2011 Kais Dukes, GNU General Public License, downloaded unchanged when first used. The Learn Arabic word list is counted from the same file, on your device.
+Arabic roots come from the [Quranic Arabic Corpus](https://corpus.quran.com) 0.4, copyright 2011 Kais Dukes, GNU General Public License, downloaded unchanged from jsDelivr when first used. The Learn Arabic word list is counted from the same file, on your device.
 
 The topic list, key ayahs and tajwid guide were written for this app and have not been reviewed by a scholar.
 
@@ -27,7 +29,7 @@ Prayer times are worked out on the device from the sun's position. Follow your m
 
 ## Privacy
 
-No accounts, adverts or trackers. Your location, saved ayahs, notes, the Hifz and khatm plans, typed searches and recitation stay on your device. A backup file you save includes your place for prayer times. Voice search uses the browser's own speech recognition, which usually sends the recording to the browser's maker, such as Google. Send feedback opens your own email app with the app version and device type filled in, and nothing is sent until you send it.
+No accounts, adverts or trackers. Your location, saved ayahs, notes, the Hifz and khatm plans, Learn Arabic progress, typed searches and recitation stay on your device. A backup file you save includes your place for prayer times. Voice search uses the browser's own speech recognition, which usually sends the recording to the browser's maker, such as Google. Send feedback opens your own email app with the app version and device type filled in, and nothing is sent until you send it.
 
 ## Files
 
@@ -36,7 +38,7 @@ No accounts, adverts or trackers. Your location, saved ayahs, notes, the Hifz an
 | `index.html` | The whole app |
 | `manifest.json`, `sw.js`, `icon-*.png` | Let it be installed and opened without internet. Only surahs already opened or saved are available offline |
 
-The Send feedback button in Settings, About appears once an address is put in the `feedback-to` line near the top of `index.html`. Anyone can read that address in the file.
+The Send feedback button in Settings, About uses the address in the `feedback-to` line near the top of `index.html`. Anyone can read that address in the file. Leave it empty to hide the button.
 
 Please don't add Hifz backups or the offline file to this repository.
 
