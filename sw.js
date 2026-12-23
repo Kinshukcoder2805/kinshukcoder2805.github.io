@@ -1,5 +1,5 @@
 /* Lets the installed app open without internet. The newest version is always tried first. */
-const C = "quran-app-5", F = "quran-fonts-2", LIB = "quran-lib-2";
+const C = "quran-app-6", F = "quran-fonts-2", LIB = "quran-lib-2";
 const SHELL = ["./", "manifest.json", "icon-192.png"];
 self.addEventListener("install", e => e.waitUntil(
   caches.open(C).then(c => c.addAll(SHELL.map(u => new Request(u, {cache: "reload"})))).then(() => self.skipWaiting())));
