@@ -15,15 +15,7 @@ A web app for reading, searching, reciting and memorising the Quran. It works in
 
 ## Text and sources
 
-The Arabic is the King Fahd Complex text in the reading of Hafs from Asim, supplied by Quran.com. Each surah is checked against a stored fingerprint before it is shown. Full credits are in the app under Settings, Sources.
-
-Arabic roots come from the [Quranic Arabic Corpus](https://corpus.quran.com) 0.4, copyright 2011 Kais Dukes, GNU General Public License, downloaded unchanged when first used.
-
-Arabic roots come from the [Quranic Arabic Corpus](https://corpus.quran.com) 0.4, copyright 2011 Kais Dukes, GNU General Public License, downloaded unchanged when first used.
-
-Arabic roots come from the [Quranic Arabic Corpus](https://corpus.quran.com) 0.4, copyright 2011 Kais Dukes, GNU General Public License, downloaded unchanged when first used.
-
-Arabic roots come from the [Quranic Arabic Corpus](https://corpus.quran.com) 0.4, copyright 2011 Kais Dukes, GNU General Public License, downloaded unchanged when first used.
+The Arabic is the King Fahd Complex text in the reading of Hafs from Asim, supplied by Quran.com. Each surah, and the copy used for search results, is checked against a stored fingerprint before it is shown. Full credits are in the app under Settings, Sources.
 
 Arabic roots come from the [Quranic Arabic Corpus](https://corpus.quran.com) 0.4, copyright 2011 Kais Dukes, GNU General Public License, downloaded unchanged when first used.
 
@@ -38,7 +30,7 @@ No accounts, adverts or trackers. Saved ayahs, notes, the Hifz and khatm plans, 
 | File | Purpose |
 |---|---|
 | `index.html` | The whole app |
-| `manifest.json`, `sw.js`, `icon-*.png` | Let it be installed and opened without internet |
+| `manifest.json`, `sw.js`, `icon-*.png` | Let it be installed and opened without internet. Only surahs already opened or saved are available offline |
 
 Please don't add Hifz backups or the offline file to this repository.
 
